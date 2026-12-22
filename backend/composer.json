@@ -1,0 +1,20 @@
+{
+  "name": "basic/backend",
+  "description": "Backend PHP do painel BASIC",
+  "type": "project",
+  "require": {
+    "php": ">=8.2",
+    "ext-pdo": "*",
+    "ext-curl": "*",
+    "ext-json": "*",
+    "ext-mbstring": "*"
+  },
+  "autoload": {
+    "psr-4": {
+      "Basic\\": "src/"
+    }
+  },
+  "config": {
+    "optimize-autoloader": true
+  }
+}

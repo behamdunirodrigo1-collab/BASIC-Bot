@@ -1,0 +1,19 @@
+# ============================================================
+#  BASIC - agendamento do backup (todo dia as 03:00)
+#  Instale em /etc/systemd/system/basic-backup.timer
+#  Depois:
+#    sudo systemctl daemon-reload
+#    sudo systemctl enable --now basic-backup.timer
+#    sudo systemctl start basic-backup.service
+# ============================================================
+
+[Unit]
+Description=BASIC - Backup diario do banco de dados
+
+[Timer]
+OnCalendar=*-*-* 03:00:00
+Persistent=true
+RandomizedDelaySec=300
+
+[Install]
+WantedBy=timers.target

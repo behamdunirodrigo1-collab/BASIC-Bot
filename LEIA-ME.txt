@@ -1,0 +1,119 @@
+============================================================
+ BASIC - Bot para Discord com painel administrativo
+ Guia rapido de instalacao
+============================================================
+
+O QUE VOCE RECEBEU
+------------------
+- bot/       Bot em Node.js + Discord.js v14
+- backend/   API em PHP 8.2+ (OAuth2 + REST)
+- frontend/  Painel em React
+- database/  schema.sql (17 tabelas) e migrate.php (migracao)
+- deploy/    Arquivos de producao (Nginx, systemd, backup, .env)
+- README.md  Documentacao completa (inclui deploy em VPS)
+
+DOIS MODELOS DE USO
+-------------------
+1) MODELO HOSPEDADO (vender na GGMAX): voce sobe UMA instancia
+   (painel + bot + banco) na sua VPS, com a SUA aplicacao do
+   Discord, e vende chaves de ativacao permanentes na GGMAX.
+   Cada cliente ativa o proprio servidor no painel com a chave.
+2) TOKEN PROPRIO: cada pessoa instala o BASIC na propria VPS e
+   usa a PROPRIA aplicacao do Discord. Nunca compartilhe o seu
+   .env, token ou client secret.
+
+REQUISITOS
+----------
+- Node.js 18 ou superior (com npm)
+- PHP 8.2 ou superior com pdo_mysql, curl, mbstring, openssl
+- MySQL 8+ ou MariaDB 10.5+ (o XAMPP serve)
+- No Windows, use os arquivos .bat (eles detectam o PHP do XAMPP)
+
+PASSO 1 - CRIAR A APLICACAO NO DISCORD
+-------------------------------------
+1. Acesse https://discord.com/developers/applications
+2. Clique em New Application e escolha um nome.
+3. Copie o Application ID para DISCORD_CLIENT_ID.
+4. Em OAuth2 > General, copie o Client Secret para
+   DISCORD_CLIENT_SECRET e adicione em Redirects:
+     http://localhost:5173/auth/callback
+   (em producao adicione tambem https://SEU-DOMINIO/auth/callback)
+   No modelo hospedado, ative tambem Public Bot em Bot.
+5. Em Bot, clique em Reset Token e copie o token para
+   DISCORD_TOKEN.
+6. Ainda em Bot, ative Server Members Intent e
+   Message Content Intent.
+
+PASSO 2 - INSTALAR
+------------------
+Windows: execute install.bat (duplo clique).
+Manual:
+  cd bot && npm install
+  cd frontend && npm install
+
+PASSO 3 - CONFIGURAR O .ENV
+---------------------------
+Copie .env.example para .env e preencha:
+  DISCORD_TOKEN, DISCORD_CLIENT_ID, DISCORD_CLIENT_SECRET
+  INTERNAL_SECRET (chave longa e aleatoria; ex. no PowerShell:
+    powershell -Command "[guid]::NewGuid().ToString('N') + [guid]::NewGuid().ToString('N')")
+  DB_* (dados do seu MySQL; no XAMPP use DB_USER=root e DB_PASS= vazio)
+  OWNER_DISCORD_ID (seu ID numerico do Discord; so essa conta
+    acessa a pagina Chaves de ativacao em /admin/keys)
+
+PASSO 4 - CRIAR OU ATUALIZAR O BANCO
+------------------------------------
+Com o MySQL/MariaDB ligado:
+  mysql -u root -p < database\schema.sql
+No XAMPP (instalacao nova):
+  C:\xampp\mysql\bin\mysql.exe -u root < database\schema.sql
+Se o banco ja existia de uma versao anterior, rode a migracao:
+  php database\migrate.php
+  (no XAMPP: C:\xampp\php\php.exe database\migrate.php)
+Ou importe database/schema.sql pelo phpMyAdmin.
+
+PASSO 5 - INICIAR E ATIVAR O SERVIDOR
+-------------------------------------
+Windows: execute start.bat e aguarde abrir http://localhost:5173
+Manual (tres terminais):
+  backend:  php -S 127.0.0.1:8000 -t public router.php
+  bot:      npm start
+  frontend: npm run dev
+1. Entre com o Discord e adicione o bot pelo link de convite.
+2. Abra o servidor: aparece a tela de ativacao.
+3. Com a conta OWNER_DISCORD_ID, abra "Chaves de ativacao"
+   (/admin/keys), gere uma chave (Bronze, Prata ou Ouro) e copie.
+4. Cole a chave na tela de ativacao do servidor. A chave fica
+   vinculada para sempre a esse servidor e libera os modulos do plano.
+Planos: Bronze (boas-vindas, despedida, autorole, cargos por botoes,
+anuncios, registros); Prata (Bronze + sugestoes, enquetes, feedback);
+Ouro (todos os 11 modulos).
+
+VENDER NA GGMAX (MODELO HOSPEDADO)
+----------------------------------
+- Gere lotes em /admin/keys (1 a 100 chaves por lote, com lote e
+  observacao para controle).
+- Publique na GGMAX e entregue o codigo ao comprador apos a compra.
+- O comprador ativa o proprio servidor no painel com a chave.
+- Suporte: Revogar chave disponivel ou Desvincular chave em uso
+  (o servidor perde a ativacao, os modulos sao desativados e a
+  chave volta a ficar disponivel; use para trocar de plano).
+- Limite do Discord: bots sem verificacao entram em ate 100 servidores.
+
+DEIXAR ONLINE 24H (VPS)
+-----------------------
+Siga o passo a passo da secao
+"Producao - Deploy em VPS (passo a passo)" do README.md.
+Os modelos de Nginx, systemd, backup e .env de producao estao em deploy/.
+
+DICAS
+-----
+- O login e o bot precisam do MySQL/MariaDB LIGADO. No XAMPP, clique em
+  Start no MySQL antes de usar start.bat.
+- Se aparecer "Nao foi possivel conectar ao banco de dados" no login,
+  inicie o MySQL/MariaDB e tente novamente.
+- Use /painel no Discord para gerar o embed com o botao do painel.
+- Use /ajuda para ver todos os comandos.
+- Comandos globais podem levar alguns minutos para aparecer.
+- Se o npm for bloqueado no PowerShell, use npm.cmd ou o Prompt
+  de Comando.

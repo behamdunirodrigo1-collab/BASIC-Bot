@@ -1,0 +1,32 @@
+# ============================================================
+#  BASIC - servico systemd do bot (Node.js)
+#  Instale em /etc/systemd/system/basic-bot.service
+#  Ajuste WorkingDirectory/ExecStart se o projeto nao estiver em /var/www/basic.
+#  O bot le as configuracoes de /var/www/basic/.env (dotenv).
+#  Depois:
+#    sudo systemctl daemon-reload
+#    sudo systemctl enable --now basic-bot
+#    sudo journalctl -u basic-bot -n 60 --no-pager
+# ============================================================
+
+[Unit]
+Description=BASIC - Bot Discord.js + API interna
+After=network-online.target mariadb.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=www-data
+Group=www-data
+WorkingDirectory=/var/www/basic/bot
+ExecStart=/usr/bin/node index.js
+Restart=always
+RestartSec=5
+Environment=NODE_ENV=production
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

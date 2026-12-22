@@ -1,0 +1,16 @@
+# ============================================================
+#  BASIC - execucao do backup do banco
+#  Instale em /etc/systemd/system/basic-backup.service
+# ============================================================
+
+[Unit]
+Description=BASIC - Backup do banco de dados
+After=mariadb.service
+
+[Service]
+Type=oneshot
+User=root
+Group=root
+ExecStart=/usr/local/sbin/basic-backup.sh
+Nice=10
+IOSchedulingClass=idle
