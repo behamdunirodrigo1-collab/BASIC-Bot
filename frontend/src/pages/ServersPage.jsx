@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight, Check, KeyRound, LogOut, MousePointerClick, RefreshCw, SearchX, Server, Sparkles, Users } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { ArrowRight, Check, LogOut, MousePointerClick, RefreshCw, SearchX, Server, Users } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext.jsx';
 import { useToast } from '../contexts/ToastContext.jsx';
 import { LogoMark } from '../constants/icons.jsx';
@@ -11,7 +11,6 @@ import { Badge, Button, EmptyState, ErrorBlock, LoadingBlock } from '../componen
 export default function ServersPage() {
   const {
     user,
-    isOwner,
     servers,
     serversLoading,
     serversError,
@@ -97,12 +96,6 @@ export default function ServersPage() {
             </p>
           </div>
           <div className="servers-heading-actions">
-            {isOwner && (
-              <Link to="/admin/keys" className="btn btn-secondary btn-md">
-                <KeyRound size={16} aria-hidden="true" />
-                <span>Chaves de ativação</span>
-              </Link>
-            )}
             <Button variant="secondary" icon={RefreshCw} onClick={handleRefresh} loading={refreshing}>
               Atualizar lista
             </Button>
@@ -150,13 +143,6 @@ export default function ServersPage() {
                         <Badge tone={server.botOnline ? 'success' : 'neutral'} dot>
                           {server.botOnline ? 'Bot online' : 'Bot offline'}
                         </Badge>
-                        {server.activated && server.planName ? (
-                          <Badge tone="neutral" className={`badge-plan badge-plan-${server.plan}`}>
-                            <Sparkles size={12} aria-hidden="true" /> Plano {server.planName}
-                          </Badge>
-                        ) : (
-                          <Badge tone="warning" dot>Aguardando ativação</Badge>
-                        )}
                         {isLast && <Badge tone="accent"><Check size={12} /> Último acesso</Badge>}
                       </div>
                     </div>
@@ -167,26 +153,19 @@ export default function ServersPage() {
                       <Users size={15} aria-hidden="true" />
                       <span><strong>{formatNumber(server.memberCount)}</strong> membros</span>
                     </div>
-                    {server.activated ? (
-                      <div>
-                        <Server size={15} aria-hidden="true" />
-                        <span><strong>{formatNumber(server.enabledModules)}</strong> módulo(s) ativo(s)</span>
-                      </div>
-                    ) : (
-                      <div>
-                        <KeyRound size={15} aria-hidden="true" />
-                        <span>Ativação necessária</span>
-                      </div>
-                    )}
+                    <div>
+                      <Server size={15} aria-hidden="true" />
+                      <span><strong>{formatNumber(server.enabledModules)}</strong> módulo(s) ativo(s)</span>
+                    </div>
                   </div>
 
                   <Button
                     className="btn-block"
-                    variant={server.activated ? 'primary' : 'secondary'}
+                    variant="primary"
                     onClick={() => openGuild(server)}
                   >
-                    {server.activated ? 'Abrir painel' : 'Ativar servidor'}
-                    {server.activated ? <ArrowRight size={16} /> : <KeyRound size={16} />}
+                    Abrir painel
+                    <ArrowRight size={16} />
                   </Button>
                 </article>
               );

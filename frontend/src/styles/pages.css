@@ -1,10 +1,6 @@
-/* ============================================================
-   BASIC — Páginas e módulos
-   ============================================================ */
+/* BASIC — Páginas e módulos */
 
-/* ------------------------------------------------------------
-   Estrutura dos módulos
-   ------------------------------------------------------------ */
+/* Estrutura dos módulos */
 
 .module-header {
   display: flex;
@@ -136,9 +132,7 @@
   animation: pulse-dot 1.8s ease infinite;
 }
 
-/* ------------------------------------------------------------
-   Dashboard
-   ------------------------------------------------------------ */
+/* Dashboard */
 
 .stats-grid {
   display: grid;
@@ -490,9 +484,7 @@
   color: #fff;
 }
 
-/* ------------------------------------------------------------
-   Configurações gerais
-   ------------------------------------------------------------ */
+/* Configurações gerais */
 
 .settings-color-layout {
   display: grid;
@@ -719,9 +711,7 @@
   background: rgb(var(--accent-rgb));
 }
 
-/* ------------------------------------------------------------
-   Listas de informações e dicas
-   ------------------------------------------------------------ */
+/* Listas de informações e dicas */
 
 .info-bullets {
   display: flex;
@@ -798,9 +788,7 @@
   font-weight: 600;
 }
 
-/* ------------------------------------------------------------
-   Boas-vindas e despedida
-   ------------------------------------------------------------ */
+/* Boas-vindas e despedida */
 
 .variable-chips {
   display: flex;
@@ -867,9 +855,7 @@
   gap: 10px;
 }
 
-/* ------------------------------------------------------------
-   Cargos por botões / painéis
-   ------------------------------------------------------------ */
+/* Cargos por botões / painéis */
 
 .panel-toolbar {
   display: flex;
@@ -1127,9 +1113,7 @@
   color: #b5bac1;
 }
 
-/* ------------------------------------------------------------
-   Tabelas e histórico (sugestões, feedback, logs)
-   ------------------------------------------------------------ */
+/* Tabelas e histórico (sugestões, feedback, logs) */
 
 .table-wrap {
   width: 100%;
@@ -1225,9 +1209,7 @@
   background: rgba(239, 68, 68, 0.12);
 }
 
-/* ------------------------------------------------------------
-   Enquetes
-   ------------------------------------------------------------ */
+/* Enquetes */
 
 .polls-history-grid {
   display: grid;
@@ -1356,9 +1338,7 @@
   overflow-wrap: anywhere;
 }
 
-/* ------------------------------------------------------------
-   Feedback
-   ------------------------------------------------------------ */
+/* Feedback */
 
 .feedback-list {
   display: flex;
@@ -1420,9 +1400,7 @@
   color: #86efac;
 }
 
-/* ------------------------------------------------------------
-   Mensagens automáticas
-   ------------------------------------------------------------ */
+/* Mensagens automáticas */
 
 .automessage-form {
   display: flex;
@@ -1553,9 +1531,7 @@
   max-width: 100%;
 }
 
-/* ------------------------------------------------------------
-   Comunidade: listas, respostas personalizadas e jogos
-   ------------------------------------------------------------ */
+/* Comunidade: listas, respostas personalizadas e jogos */
 
 .list-editor {
   display: flex;
@@ -1713,9 +1689,7 @@
   border-left: 3px solid rgb(var(--accent-rgb));
 }
 
-/* ------------------------------------------------------------
-   Anúncios
-   ------------------------------------------------------------ */
+/* Anúncios */
 
 .announcement-send-bar {
   display: flex;
@@ -1741,9 +1715,7 @@
   font-weight: 600;
 }
 
-/* ------------------------------------------------------------
-   Responsividade das páginas
-   ------------------------------------------------------------ */
+/* Responsividade das páginas */
 
 @media (max-width: 960px) {
   .settings-color-layout {
@@ -1829,482 +1801,5 @@
 
   .bot-metrics {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-/* ------------------------------------------------------------
-   Ativação do servidor
-   ------------------------------------------------------------ */
-
-.activation-main {
-  max-width: 1140px;
-  margin: 0 auto;
-  padding-top: 26px;
-  display: flex;
-  flex-direction: column;
-  gap: 22px;
-}
-
-.activation-hero {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  padding: 24px;
-  border-radius: 20px;
-  border: 1px solid var(--border);
-  background: linear-gradient(135deg, rgb(var(--accent-rgb) / 0.12), rgba(255, 255, 255, 0.015) 55%), var(--surface);
-  box-shadow: var(--shadow-card);
-}
-
-.activation-hero-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 76px;
-  height: 76px;
-  flex-shrink: 0;
-  overflow: hidden;
-  border-radius: 20px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: linear-gradient(140deg, rgb(var(--accent-rgb)), #7c3aed);
-  box-shadow: 0 14px 30px -16px rgb(var(--accent-rgb) / 0.9);
-  color: #fff;
-  font-size: 22px;
-  font-weight: 750;
-}
-
-.activation-hero-icon img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.activation-hero-copy {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  min-width: 0;
-}
-
-.activation-hero .page-title {
-  font-size: clamp(22px, 2.6vw, 30px);
-}
-
-.activation-hero .page-description {
-  max-width: 760px;
-  font-size: 14px;
-}
-
-.activation-hero .page-description strong {
-  color: var(--text-soft);
-  font-weight: 600;
-}
-
-.activation-hero-badges {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 6px;
-}
-
-.activation-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.85fr);
-  gap: 20px;
-  align-items: start;
-}
-
-.activation-side {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  min-width: 0;
-}
-
-.plan-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-}
-
-.plan-card {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 16px;
-  border-radius: 14px;
-  border: 1px solid var(--border);
-  background: rgba(255, 255, 255, 0.022);
-  min-width: 0;
-}
-
-.plan-card-ouro {
-  border-color: rgba(251, 191, 36, 0.28);
-  background: linear-gradient(180deg, rgba(251, 191, 36, 0.07), rgba(255, 255, 255, 0.015));
-}
-
-.plan-card-prata {
-  border-color: rgba(203, 213, 225, 0.2);
-}
-
-.plan-card-bronze {
-  border-color: rgba(205, 127, 50, 0.24);
-}
-
-.plan-card-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.plan-card-tag {
-  display: block;
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--text-subtle);
-}
-
-.plan-card h3 {
-  margin-top: 2px;
-  font-size: 19px;
-  font-weight: 700;
-}
-
-.plan-card-description {
-  font-size: 12.5px;
-  line-height: 1.5;
-  color: var(--text-muted);
-}
-
-.plan-modules {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin-top: 2px;
-  flex: 1;
-}
-
-.plan-modules li {
-  display: flex;
-  align-items: flex-start;
-  gap: 7px;
-  font-size: 12.5px;
-  line-height: 1.4;
-  color: var(--text-soft);
-}
-
-.plan-modules svg {
-  margin-top: 2px;
-  flex-shrink: 0;
-  color: #86efac;
-}
-
-.plan-card-foot {
-  padding-top: 10px;
-  border-top: 1px solid var(--border);
-  font-size: 11.5px;
-  color: var(--text-muted);
-}
-
-.activation-form {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.activation-code-input {
-  min-height: 46px;
-  padding: 11px 14px;
-  font-family: var(--font-mono);
-  font-size: 15px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-.activation-code-input::placeholder {
-  font-weight: 500;
-  letter-spacing: 0.04em;
-  color: #55556a;
-}
-
-.activation-steps {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.activation-steps li {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-}
-
-.activation-steps li > span {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 26px;
-  height: 26px;
-  flex-shrink: 0;
-  border-radius: 50%;
-  border: 1px solid rgb(var(--accent-rgb) / 0.28);
-  background: rgb(var(--accent-rgb) / 0.16);
-  color: var(--accent-light);
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.activation-steps strong {
-  display: block;
-  font-size: 13.5px;
-  font-weight: 650;
-  color: var(--text);
-}
-
-.activation-steps p {
-  margin-top: 2px;
-  font-size: 12.5px;
-  line-height: 1.5;
-  color: var(--text-muted);
-}
-
-.activation-support-note {
-  margin-top: 16px;
-  padding-top: 14px;
-  border-top: 1px solid var(--border);
-  font-size: 12.5px;
-  line-height: 1.55;
-  color: var(--text-muted);
-}
-
-/* ------------------------------------------------------------
-   Módulo bloqueado pelo plano
-   ------------------------------------------------------------ */
-
-.plan-locked {
-  display: flex;
-  align-items: flex-start;
-  gap: 18px;
-  padding: 6px 2px;
-}
-
-.plan-locked-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 58px;
-  height: 58px;
-  flex-shrink: 0;
-  border-radius: 16px;
-  border: 1px solid rgba(251, 191, 36, 0.28);
-  background: rgba(251, 191, 36, 0.12);
-  color: #fcd34d;
-}
-
-.plan-locked-copy {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 10px;
-  min-width: 0;
-}
-
-.plan-locked-copy h2 {
-  font-size: 20px;
-  font-weight: 680;
-  letter-spacing: -0.02em;
-}
-
-.plan-locked-copy p {
-  max-width: 720px;
-  font-size: 13.5px;
-  line-height: 1.6;
-  color: var(--text-muted);
-}
-
-.plan-locked-copy p strong {
-  color: var(--text-soft);
-  font-weight: 600;
-}
-
-.plan-locked-plans {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-  font-size: 12.5px;
-  color: var(--text-muted);
-}
-
-.plan-locked-plans > div {
-  display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-
-.plan-locked-actions {
-  margin-top: 6px;
-}
-
-.dash-module-row.is-locked {
-  opacity: 0.72;
-}
-
-.dash-module-row.is-locked:hover {
-  opacity: 1;
-}
-
-/* ------------------------------------------------------------
-   Administração de chaves
-   ------------------------------------------------------------ */
-
-.admin-main {
-  max-width: 1180px;
-  margin: 0 auto;
-  padding-top: 26px;
-  display: flex;
-  flex-direction: column;
-  gap: 22px;
-}
-
-.admin-heading-actions {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-.admin-keys-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-  gap: 20px;
-  align-items: start;
-}
-
-.generated-key-list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  max-height: 340px;
-  overflow-y: auto;
-  padding-right: 4px;
-}
-
-.generated-key-item {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 8px 8px 12px;
-  border-radius: 10px;
-  border: 1px solid var(--border);
-  background: var(--input-bg);
-}
-
-.generated-key-item code {
-  flex: 1;
-  min-width: 0;
-  font-size: 13px;
-  font-weight: 650;
-  letter-spacing: 0.04em;
-  color: var(--text);
-  white-space: nowrap;
-  overflow-x: auto;
-}
-
-.admin-filters {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-  margin-bottom: 16px;
-}
-
-.admin-filters .input {
-  width: auto;
-  min-width: 150px;
-}
-
-.admin-filters .admin-filter-search {
-  flex: 1 1 260px;
-  min-width: 220px;
-}
-
-.admin-inline-alert {
-  margin-bottom: 14px;
-}
-
-.admin-keys-table {
-  min-width: 980px;
-}
-
-.admin-key-code {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.admin-key-code code {
-  font-size: 12.5px;
-  font-weight: 650;
-  letter-spacing: 0.03em;
-  color: var(--text);
-  white-space: nowrap;
-}
-
-.admin-key-actions {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-
-@media (max-width: 1020px) {
-  .activation-layout,
-  .admin-keys-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-@media (max-width: 760px) {
-  .plan-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .activation-hero {
-    flex-direction: column;
-    align-items: flex-start;
-    padding: 20px;
-  }
-
-  .plan-locked {
-    flex-direction: column;
-  }
-}
-
-@media (max-width: 560px) {
-  .activation-main,
-  .admin-main {
-    padding-top: 16px;
-  }
-
-  .activation-hero-icon {
-    width: 60px;
-    height: 60px;
-    border-radius: 16px;
-  }
-
-  .admin-filters .input {
-    width: 100%;
-    min-width: 0;
-  }
-
-  .admin-key-actions {
-    flex-direction: column;
-    align-items: stretch;
   }
 }

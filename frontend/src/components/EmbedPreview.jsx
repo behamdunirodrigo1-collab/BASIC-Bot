@@ -56,9 +56,6 @@ function formatPreviewTime() {
   return new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
 }
 
-/**
- * Pré-visualização fiel de um embed no estilo do Discord (tema escuro).
- */
 export default function EmbedPreview({ embed, colorFallback = '#5865F2', className = '' }) {
   const data = normalizeEmbed(embed);
   const color = data.color || colorFallback || '#5865F2';
@@ -132,9 +129,6 @@ export default function EmbedPreview({ embed, colorFallback = '#5865F2', classNa
   );
 }
 
-/**
- * Pré-visualização de mensagem completa (avatar do bot + embed).
- */
 export function DiscordMessagePreview({ embed, content, botName = 'BASIC', colorFallback, className = '' }) {
   return (
     <div className={`dc-message ${className}`.trim()}>

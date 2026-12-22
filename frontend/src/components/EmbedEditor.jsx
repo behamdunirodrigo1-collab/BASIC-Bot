@@ -11,9 +11,6 @@ import {
 } from './ui.jsx';
 import EmbedPreview from './EmbedPreview.jsx';
 
-/**
- * Editor completo de embed: conteúdo, aparência, autor/rodapé, campos e preview ao vivo.
- */
 export default function EmbedEditor({ value, onChange, accentColor = '#5865F2', previewLabel = 'Pré-visualização' }) {
   const embed = normalizeEmbed(value);
 

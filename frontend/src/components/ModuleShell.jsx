@@ -5,10 +5,6 @@ import { useModule } from '../hooks/useModule.js';
 import { useToast } from '../contexts/ToastContext.jsx';
 import { Alert, Badge, Button, ErrorBlock, LoadingBlock, Toggle } from './ui.jsx';
 
-/**
- * Estrutura comum das páginas de módulo: cabeçalho, toggle de ativação,
- * conteúdo e barra de salvamento com detecção de alterações não salvas.
- */
 export default function ModuleShell({ moduleKey, validate, children, disabled = false }) {
   const definition = MODULE_MAP[moduleKey];
   const toast = useToast();

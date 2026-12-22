@@ -7,7 +7,6 @@ use Basic\Database\Database;
 
 final class AutoMessageService
 {
-    /** @return array<int, array<string, mixed>> */
     public static function list(string $guildId): array
     {
         $rows = Database::fetchAll(
@@ -18,10 +17,6 @@ final class AutoMessageService
         return array_map([self::class, 'map'], $rows);
     }
 
-    /**
-     * @param array<string, mixed> $input
-     * @return array<string, mixed>
-     */
     public static function create(string $guildId, array $input): array
     {
         $data = self::validate($input);
@@ -43,10 +38,6 @@ final class AutoMessageService
         return self::map($row ?? []);
     }
 
-    /**
-     * @param array<string, mixed> $input
-     * @return array<string, mixed>
-     */
     public static function update(string $guildId, int $id, array $input): array
     {
         $existing = Database::fetch(
@@ -92,10 +83,6 @@ final class AutoMessageService
         Database::query('DELETE FROM auto_messages WHERE id = ?', [$id]);
     }
 
-    /**
-     * @param array<string, mixed> $input
-     * @return array<string, mixed>
-     */
     private static function validate(array $input): array
     {
         $channelId = Validator::channelId($input['channelId'] ?? null);
@@ -123,7 +110,6 @@ final class AutoMessageService
         ];
     }
 
-    /** @param array<string, mixed> $row */
     private static function map(array $row): array
     {
         $embed = Validator::jsonDecode($row['embed'] ?? null);

@@ -134,7 +134,6 @@ final class AuthService
         }
     }
 
-    /** @param array<int, array<string, mixed>> $guilds */
     private static function storeGuilds(array $guilds): void
     {
         $_SESSION['guilds'] = array_values(array_map(static function (array $guild): array {

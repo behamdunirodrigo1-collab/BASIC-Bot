@@ -35,7 +35,6 @@ final class Database
         return self::$pdo;
     }
 
-    /** @param array<int|string, mixed> $params */
     public static function query(string $sql, array $params = []): PDOStatement
     {
         $statement = self::pdo()->prepare($sql);
@@ -43,26 +42,17 @@ final class Database
         return $statement;
     }
 
-    /**
-     * @param array<int|string, mixed> $params
-     * @return array<string, mixed>|null
-     */
     public static function fetch(string $sql, array $params = []): ?array
     {
         $row = self::query($sql, $params)->fetch();
         return $row === false ? null : $row;
     }
 
-    /**
-     * @param array<int|string, mixed> $params
-     * @return array<int, array<string, mixed>>
-     */
     public static function fetchAll(string $sql, array $params = []): array
     {
         return self::query($sql, $params)->fetchAll();
     }
 
-    /** @param array<int|string, mixed> $params */
     public static function fetchColumn(string $sql, array $params = []): mixed
     {
         $value = self::query($sql, $params)->fetchColumn();

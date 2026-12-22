@@ -5,10 +5,7 @@ namespace Basic\Services;
 
 final class BotNotifier
 {
-    /**
-     * Notifica o bot para invalidar o cache de configurações.
-     * Falhas são ignoradas: o bot também recarrega por TTL.
-     */
+    // Se a chamada falhar, o cache do bot expira em 60 s.
     public static function reload(?string $guildId = null): void
     {
         $baseUrl = Env::get('BOT_INTERNAL_URL');

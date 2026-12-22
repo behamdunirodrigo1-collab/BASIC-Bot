@@ -7,7 +7,6 @@ use Basic\Database\Database;
 
 final class SettingsService
 {
-    /** @return array{accentColor: string, language: string} */
     public static function get(string $guildId): array
     {
         self::ensure($guildId);
@@ -23,10 +22,6 @@ final class SettingsService
         ];
     }
 
-    /**
-     * @param array<string, mixed> $input
-     * @return array{accentColor: string, language: string}
-     */
     public static function update(string $guildId, array $input): array
     {
         self::ensure($guildId);

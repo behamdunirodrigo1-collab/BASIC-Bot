@@ -1,4 +1,4 @@
-import { Filter, Gamepad2, ListPlus, MessageCircle, Plus, Sparkles, Trash2 } from 'lucide-react';
+import { Filter, Gamepad2, MessageCircle, Plus, Sparkles, Trash2 } from 'lucide-react';
 import ModuleShell from '../../components/ModuleShell.jsx';
 import {
   Alert,

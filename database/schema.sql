@@ -36,41 +36,11 @@ CREATE TABLE IF NOT EXISTS `guilds` (
   `member_count` INT NOT NULL DEFAULT 0,
   `bot_present` TINYINT(1) NOT NULL DEFAULT 1,
   `bot_joined_at` TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
-  `plan` VARCHAR(20) NULL DEFAULT NULL,
-  `activated_at` DATETIME NULL DEFAULT NULL,
-  `activation_key_id` BIGINT UNSIGNED NULL DEFAULT NULL,
-  `activated_by` VARCHAR(32) NULL DEFAULT NULL,
   `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   UNIQUE KEY `uq_guilds_guild` (`guild_id`),
-  KEY `idx_guilds_present` (`bot_present`),
-  KEY `idx_guilds_plan` (`plan`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- ------------------------------------------------------------
--- Chaves de ativação permanentes (vendidas na GGMAX)
--- Cada chave ativa um único servidor para sempre (plano Bronze/Prata/Ouro)
--- ------------------------------------------------------------
-CREATE TABLE IF NOT EXISTS `activation_keys` (
-  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-  `code` VARCHAR(32) NOT NULL,
-  `plan` VARCHAR(20) NOT NULL DEFAULT 'ouro',
-  `status` ENUM('available','used','revoked') NOT NULL DEFAULT 'available',
-  `batch` VARCHAR(80) NULL,
-  `note` VARCHAR(255) NULL,
-  `created_by` VARCHAR(32) NULL,
-  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `used_at` DATETIME NULL,
-  `used_by_guild` VARCHAR(32) NULL,
-  `used_by_user` VARCHAR(32) NULL,
-  `revoked_at` DATETIME NULL,
-  `revoked_by` VARCHAR(32) NULL,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `uq_activation_keys_code` (`code`),
-  KEY `idx_activation_keys_status` (`status`),
-  KEY `idx_activation_keys_guild` (`used_by_guild`),
-  KEY `idx_activation_keys_batch` (`batch`)
+  KEY `idx_guilds_present` (`bot_present`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ------------------------------------------------------------

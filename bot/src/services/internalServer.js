@@ -33,10 +33,6 @@ function readBody(req, limit = 1024 * 64) {
   });
 }
 
-/**
- * API interna autenticada usada pelo painel PHP para invalidar o cache
- * de configurações do bot após uma alteração.
- */
 function startInternalServer(client) {
   if (server) return server;
 

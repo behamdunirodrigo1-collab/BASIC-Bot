@@ -10,7 +10,6 @@ final class RolePanelService
     private const MODES = ['buttons', 'select', 'reaction'];
     private const STYLES = ['primary', 'secondary', 'success', 'danger'];
 
-    /** @return array<int, array<string, mixed>> */
     public static function list(string $guildId): array
     {
         $panels = Database::fetchAll(
@@ -39,7 +38,6 @@ final class RolePanelService
         }, $panels);
     }
 
-    /** @return array<string, mixed>|null */
     public static function getPanel(string $guildId, int $panelId): ?array
     {
         $panel = Database::fetch(
@@ -59,10 +57,6 @@ final class RolePanelService
         return self::mapPanel($panel, array_map(static fn (array $option): array => self::mapOption($option), $options));
     }
 
-    /**
-     * @param array<string, mixed> $input
-     * @return array{panel: array<string, mixed>, published: bool, warning: ?string}
-     */
     public static function create(string $guildId, array $input): array
     {
         $data = self::validate($guildId, $input);
@@ -96,10 +90,6 @@ final class RolePanelService
         ];
     }
 
-    /**
-     * @param array<string, mixed> $input
-     * @return array{panel: array<string, mixed>, published: bool, warning: ?string}
-     */
     public static function update(string $guildId, int $panelId, array $input): array
     {
         $existing = Database::fetch(
@@ -180,7 +170,6 @@ final class RolePanelService
         Database::query('DELETE FROM role_panels WHERE id = ?', [$panelId]);
     }
 
-    /** @return array{published: bool, error: ?string} */
     public static function publishPanel(string $guildId, int $panelId): array
     {
         $panel = self::rawPanel($panelId);
@@ -231,11 +220,6 @@ final class RolePanelService
         }
     }
 
-    /**
-     * @param array<string, mixed> $panel
-     * @param array<int, array<string, mixed>> $options
-     * @return array<string, mixed>
-     */
     private static function buildPayload(array $panel, array $options, string $accentColor): array
     {
         $description = (string) ($panel['description'] ?? '');
@@ -331,9 +315,6 @@ final class RolePanelService
         ];
     }
 
-    /**
-     * @param array<int, array<string, mixed>> $options
-     */
     private static function addReactions(string $channelId, string $messageId, array $options): void
     {
         if ($messageId === '') {
@@ -354,10 +335,6 @@ final class RolePanelService
         }
     }
 
-    /**
-     * @param array<string, mixed> $input
-     * @return array<string, mixed>
-     */
     private static function validate(string $guildId, array $input): array
     {
         $channelId = Validator::channelId($input['channelId'] ?? null);
@@ -456,9 +433,6 @@ final class RolePanelService
         ];
     }
 
-    /**
-     * @param array<int, array<string, mixed>> $options
-     */
     private static function insertOptions(int $panelId, array $options): void
     {
         foreach ($options as $option) {
@@ -478,7 +452,6 @@ final class RolePanelService
         }
     }
 
-    /** @return array<string, mixed>|null */
     private static function rawPanel(int $panelId): ?array
     {
         $panel = Database::fetch('SELECT * FROM role_panels WHERE id = ? LIMIT 1', [$panelId]);
@@ -494,7 +467,6 @@ final class RolePanelService
         return $panel;
     }
 
-    /** @param array<string, mixed> $panel */
     private static function mapPanel(array $panel, array $options): array
     {
         return [
@@ -510,7 +482,6 @@ final class RolePanelService
         ];
     }
 
-    /** @param array<string, mixed> $option */
     private static function mapOption(array $option): array
     {
         return [
@@ -533,7 +504,6 @@ final class RolePanelService
         return $emoji;
     }
 
-    /** @return array<string, mixed>|null */
     private static function emojiPayload(string $emoji): ?array
     {
         $emoji = self::normalizeEmoji($emoji);

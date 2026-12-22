@@ -2,7 +2,6 @@
 
 const { EmbedBuilder } = require('discord.js');
 const { query, parseJson } = require('../services/database');
-const activation = require('../services/activation');
 const { normalizeColor } = require('../utils/embeds');
 const { isHttpUrl } = require('../utils/variables');
 const { logger } = require('../utils/logger');
@@ -76,9 +75,6 @@ async function tick(client) {
 
   for (const row of rows) {
     try {
-      // Só envia se o servidor estiver ativado em um plano que inclua o módulo.
-      if (!(await activation.canUseModule(row.guild_id, 'automessages'))) continue;
-
       const config = parseJson(row.config, {}) || {};
       const intervalMinutes = Math.min(Math.max(Number(config.intervalMinutes) || 60, 5), 10080);
 

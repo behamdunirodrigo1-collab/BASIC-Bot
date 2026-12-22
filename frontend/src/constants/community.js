@@ -1,5 +1,4 @@
-// Espelham DEFAULT_FACTS / DEFAULT_QUOTES de bot/src/utils/defaults.js.
-// O bot usa essas listas automaticamente quando a lista configurada está vazia.
+// Mesmas listas padrão de bot/src/utils/defaults.js.
 export const DEFAULT_FACTS = [
   'O mel é o único alimento produzido por insetos que os humanos consomem.',
   'Um dia em Vênus dura mais do que um ano venusiano.',
@@ -75,9 +74,6 @@ export function embedHasContent(value) {
   );
 }
 
-/**
- * Remove campos vazios antes de enviar ao backend (o backend valida o embed).
- */
 export function compactEmbed(value) {
   const embed = normalizeEmbed(value);
   const output = { color: embed.color || '#5865F2' };

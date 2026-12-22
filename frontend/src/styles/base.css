@@ -1,6 +1,4 @@
-/* ============================================================
-   BASIC — Base, tokens e reset
-   ============================================================ */
+/* BASIC — Base, tokens e reset */
 
 :root {
   color-scheme: dark;
@@ -196,9 +194,7 @@ table {
   background-clip: content-box;
 }
 
-/* ============================================================
-   Animações
-   ============================================================ */
+/* Animações */
 
 @keyframes spin {
   to {
@@ -273,9 +269,7 @@ table {
   animation: spin 0.9s linear infinite;
 }
 
-/* ============================================================
-   Marca e splash
-   ============================================================ */
+/* Marca e splash */
 
 .logo-mark {
   display: inline-flex;
@@ -341,9 +335,7 @@ table {
   color: var(--accent-light);
 }
 
-/* ============================================================
-   Acessibilidade e movimento reduzido
-   ============================================================ */
+/* Acessibilidade e movimento reduzido */
 
 .sr-only {
   position: absolute;

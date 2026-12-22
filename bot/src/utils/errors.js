@@ -1,6 +1,5 @@
 'use strict';
 
-/** Erro esperado, cuja mensagem pode ser exibida ao usuário do Discord. */
 class UserError extends Error {
   constructor(message) {
     super(message);

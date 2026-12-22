@@ -5,7 +5,6 @@ namespace Basic\Services;
 
 final class Env
 {
-    /** @var array<string, string> */
     private static array $vars = [];
 
     public static function load(string $path): void

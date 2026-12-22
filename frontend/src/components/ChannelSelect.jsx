@@ -3,9 +3,6 @@ import { Hash, RefreshCw } from 'lucide-react';
 import { useGuild } from '../contexts/GuildContext.jsx';
 import { Field, Select, Spinner } from './ui.jsx';
 
-/**
- * Seletor de canais de texto do servidor, agrupado por categoria.
- */
 export default function ChannelSelect({
   value,
   onChange,

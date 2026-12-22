@@ -7,7 +7,6 @@ use Basic\Database\Database;
 use Basic\Http\Request;
 use Basic\Http\Response;
 use Basic\Middleware\Auth;
-use Basic\Services\ActivationService;
 use Basic\Services\AuthService;
 use Basic\Services\BotNotifier;
 use Basic\Services\DiscordApi;
@@ -44,7 +43,7 @@ final class ServerController
 
         $placeholders = implode(', ', array_fill(0, count($ids), '?'));
         $rows = Database::fetchAll(
-            "SELECT g.guild_id, g.name, g.icon, g.member_count, g.plan, g.activated_at,
+            "SELECT g.guild_id, g.name, g.icon, g.member_count,
                     (SELECT COUNT(*) FROM guild_modules m
                      WHERE m.guild_id = g.guild_id AND m.enabled = 1) AS enabled_modules
              FROM guilds g
@@ -60,8 +59,6 @@ final class ServerController
             $id = (string) $row['guild_id'];
             $session = $sessionById[$id] ?? [];
             $name = trim((string) $row['name']);
-            $plan = isset($row['plan']) ? (string) $row['plan'] : null;
-            $activated = !empty($row['activated_at']) && ActivationService::plan($plan) !== null;
 
             return [
                 'id' => $id,
@@ -70,9 +67,6 @@ final class ServerController
                 'memberCount' => (int) $row['member_count'],
                 'enabledModules' => (int) $row['enabled_modules'],
                 'botOnline' => $online,
-                'activated' => $activated,
-                'plan' => $activated ? $plan : null,
-                'planName' => $activated ? ActivationService::planName($plan) : null,
             ];
         }, $rows);
 
@@ -89,17 +83,8 @@ final class ServerController
         }
 
         $settings = SettingsService::get($id);
-        $activation = ActivationService::status($id);
         $modules = ModuleService::all($id);
-        foreach ($modules as $index => $module) {
-            $modules[$index]['available'] = $activation['activated']
-                && in_array($module['key'], $activation['planModules'], true);
-        }
-        $availableModules = count(array_filter($modules, static fn (array $module): bool => $module['available']));
-        $enabledModules = count(array_filter(
-            $modules,
-            static fn (array $module): bool => $module['available'] && $module['enabled'],
-        ));
+        $enabledModules = count(array_filter($modules, static fn (array $module): bool => $module['enabled']));
 
         $counts = [
             'suggestions' => (int) Database::fetchColumn('SELECT COUNT(*) FROM suggestions WHERE guild_id = ?', [$id]),
@@ -123,17 +108,12 @@ final class ServerController
                 'icon' => $row['icon'],
                 'memberCount' => (int) $row['member_count'],
                 'botJoinedAt' => self::toIso($row['bot_joined_at']),
-                'activated' => $activation['activated'],
-                'plan' => $activation['plan'],
-                'planName' => $activation['planName'],
-                'activatedAt' => $activation['activatedAt'],
             ],
-            'activation' => $activation,
             'settings' => $settings,
             'stats' => [
                 'members' => (int) $row['member_count'],
                 'enabledModules' => $enabledModules,
-                'totalModules' => $availableModules,
+                'totalModules' => count($modules),
                 'suggestions' => $counts['suggestions'],
                 'feedback' => $counts['feedback'],
                 'polls' => $counts['polls'],
@@ -145,7 +125,6 @@ final class ServerController
                 'icon' => $module['icon'],
                 'category' => $module['category'],
                 'enabled' => $module['enabled'],
-                'available' => $module['available'],
             ], $modules),
             'bot' => [
                 'online' => self::botOnline($botRow),
@@ -218,7 +197,6 @@ final class ServerController
     public static function updateSettings(string $id): never
     {
         Auth::requireGuild($id);
-        ActivationService::assertActivated($id);
 
         $settings = SettingsService::update($id, Request::json());
 
@@ -232,7 +210,6 @@ final class ServerController
         Response::json(['settings' => $settings]);
     }
 
-    /** @param array<string, mixed>|null $row */
     private static function botOnline(?array $row): bool
     {
         if ($row === null || empty($row['last_heartbeat'])) {
@@ -253,10 +230,6 @@ final class ServerController
         return $timestamp === false ? null : date('c', $timestamp);
     }
 
-    /**
-     * @param array<int, array<string, mixed>> $rows
-     * @return array<int, array<string, mixed>>
-     */
     private static function mapLogs(array $rows): array
     {
         return array_map(static fn (array $row): array => [

@@ -1,6 +1,4 @@
-/* ============================================================
-   BASIC — Estrutura: app shell, sidebar, topbar e páginas base
-   ============================================================ */
+/* BASIC — Estrutura: app shell, sidebar, topbar e páginas base */
 
 .app-shell {
   --accent-light: color-mix(in srgb, rgb(var(--accent-rgb)) 68%, white);
@@ -34,9 +32,7 @@
   animation: fade-up 0.35s ease both;
 }
 
-/* ============================================================
-   Sidebar
-   ============================================================ */
+/* Sidebar */
 
 .sidebar {
   position: fixed;
@@ -246,9 +242,7 @@
   display: none;
 }
 
-/* ============================================================
-   Topbar
-   ============================================================ */
+/* Topbar */
 
 .topbar {
   position: sticky;
@@ -374,9 +368,7 @@
   text-overflow: ellipsis;
 }
 
-/* ============================================================
-   Cabeçalhos de página
-   ============================================================ */
+/* Cabeçalhos de página */
 
 .page-head {
   display: flex;
@@ -437,9 +429,7 @@
   flex-wrap: wrap;
 }
 
-/* ============================================================
-   Layouts de conteúdo (editor, dashboard, settings)
-   ============================================================ */
+/* Layouts de conteúdo (editor, dashboard, settings) */
 
 .editor-layout {
   display: grid;
@@ -494,9 +484,7 @@
   min-width: 0;
 }
 
-/* ============================================================
-   Página de login
-   ============================================================ */
+/* Página de login */
 
 .auth-page {
   position: relative;
@@ -742,9 +730,7 @@
   color: var(--text-subtle);
 }
 
-/* ============================================================
-   Página de servidores
-   ============================================================ */
+/* Página de servidores */
 
 .servers-page {
   min-height: 100vh;
@@ -917,9 +903,7 @@
   font-size: 13px;
 }
 
-/* ============================================================
-   Responsividade estrutural
-   ============================================================ */
+/* Responsividade estrutural */
 
 @media (max-width: 1180px) {
   .editor-layout {
@@ -1067,88 +1051,10 @@
   }
 }
 
-/* ------------------------------------------------------------
-   Ativação: bloqueios no menu, plano no rodapé e ações da lista
-   ------------------------------------------------------------ */
-
-.nav-item.is-locked {
-  color: var(--text-subtle);
-}
-
-.nav-item.is-locked svg {
-  opacity: 0.6;
-}
-
-.nav-item.is-active .nav-lock {
-  color: var(--accent-light);
-}
-
-.nav-lock {
-  margin-left: auto;
-  color: var(--text-subtle);
-  opacity: 0.9;
-}
-
 .sidebar-footer {
   display: flex;
   flex-direction: column;
   gap: 8px;
-}
-
-.sidebar-plan {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  padding: 9px 10px;
-  border-radius: 10px;
-  border: 1px solid rgba(251, 191, 36, 0.22);
-  background: linear-gradient(135deg, rgba(251, 191, 36, 0.1), rgba(251, 191, 36, 0.02));
-}
-
-.sidebar-plan-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  flex-shrink: 0;
-  border-radius: 8px;
-  background: rgba(251, 191, 36, 0.14);
-  color: #fcd34d;
-}
-
-.sidebar-plan strong {
-  display: block;
-  font-size: 12px;
-  font-weight: 650;
-}
-
-.sidebar-plan small {
-  display: block;
-  margin-top: 1px;
-  font-size: 11px;
-  line-height: 1.35;
-  color: var(--text-muted);
-}
-
-.sidebar-plan-bronze {
-  border-color: rgba(205, 127, 50, 0.25);
-  background: linear-gradient(135deg, rgba(205, 127, 50, 0.12), rgba(205, 127, 50, 0.02));
-}
-
-.sidebar-plan-bronze .sidebar-plan-icon {
-  background: rgba(205, 127, 50, 0.16);
-  color: #e8b17a;
-}
-
-.sidebar-plan-prata {
-  border-color: rgba(203, 213, 225, 0.2);
-  background: linear-gradient(135deg, rgba(203, 213, 225, 0.09), rgba(203, 213, 225, 0.015));
-}
-
-.sidebar-plan-prata .sidebar-plan-icon {
-  background: rgba(203, 213, 225, 0.12);
-  color: #d5dde8;
 }
 
 .servers-heading-actions {

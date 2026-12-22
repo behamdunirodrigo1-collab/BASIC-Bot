@@ -22,7 +22,6 @@ final class Request
         return $_GET[$key] ?? $default;
     }
 
-    /** @return array<string, mixed> */
     public static function json(): array
     {
         if (self::$json !== null) {

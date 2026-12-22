@@ -11,9 +11,6 @@ function usableRoles(roles, allowManaged = false) {
   return roles.filter((role) => !role.isEveryone && (allowManaged || !role.managed));
 }
 
-/**
- * Seletor de um único cargo.
- */
 export function RoleSelect({
   value,
   onChange,
@@ -66,9 +63,6 @@ export function RoleSelect({
   );
 }
 
-/**
- * Seletor múltiplo de cargos com busca e limite máximo.
- */
 export function RoleMultiSelect({
   value = [],
   onChange,
@@ -189,9 +183,6 @@ export function RoleMultiSelect({
   );
 }
 
-/**
- * Resumo compacto de cargos (usado em listas).
- */
 export function RoleBadge({ roleId, roles }) {
   const role = roles.find((item) => item.id === roleId);
   if (!role) {

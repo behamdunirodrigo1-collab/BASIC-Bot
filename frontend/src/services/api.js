@@ -56,10 +56,6 @@ export async function api(path, { method = 'GET', body } = {}) {
     }
 
     const code = data?.error?.code || 'error';
-    if (code === 'guild_not_activated' || code === 'module_not_in_plan') {
-      window.dispatchEvent(new Event('basic:access-changed'));
-    }
-
     const message = data?.error?.message || `Erro inesperado (HTTP ${response.status}).`;
     throw new ApiError(message, response.status, code);
   }

@@ -1,9 +1,6 @@
 'use strict';
 
-/**
- * Valores padrão dos módulos.
- * IMPORTANTE: mantenha este arquivo em sincronia com backend/config/modules.php.
- */
+// Mantenha em sincronia com backend/config/modules.php.
 const MODULE_DEFAULTS = {
   welcome: {
     defaultEnabled: false,

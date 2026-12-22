@@ -42,7 +42,6 @@ final class DiscordApi
         ]);
     }
 
-    /** @return array<int, array<string, mixed>> */
     public static function getUserGuilds(string $accessToken): array
     {
         return self::request('GET', '/users/@me/guilds?limit=200', [
@@ -56,13 +55,11 @@ final class DiscordApi
         return self::request('GET', '/guilds/' . rawurlencode($guildId) . '?with_counts=true');
     }
 
-    /** @return array<int, array<string, mixed>> */
     public static function getGuildChannels(string $guildId): array
     {
         return self::request('GET', '/guilds/' . rawurlencode($guildId) . '/channels');
     }
 
-    /** @return array<int, array<string, mixed>> */
     public static function getGuildRoles(string $guildId): array
     {
         return self::request('GET', '/guilds/' . rawurlencode($guildId) . '/roles');
@@ -104,10 +101,6 @@ final class DiscordApi
         );
     }
 
-    /**
-     * @param array<string, mixed> $options
-     * @return array<string, mixed>
-     */
     private static function request(string $method, string $path, array $options = []): array
     {
         $url = self::BASE . $path;

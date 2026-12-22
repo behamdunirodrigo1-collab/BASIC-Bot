@@ -56,7 +56,6 @@ final class AuthController
         Response::json([
             'user' => Auth::user(),
             'csrfToken' => Auth::csrfToken(),
-            'isOwner' => Auth::isOwner(),
         ]);
     }
 

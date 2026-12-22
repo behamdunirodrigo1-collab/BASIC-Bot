@@ -7,10 +7,8 @@ use Basic\Database\Database;
 
 final class ModuleService
 {
-    /** @var array<string, array<string, mixed>>|null */
     private static ?array $definitions = null;
 
-    /** @return array<string, array<string, mixed>> */
     public static function definitions(): array
     {
         if (self::$definitions === null) {
@@ -43,7 +41,6 @@ final class ModuleService
         );
     }
 
-    /** @return array<int, array<string, mixed>> */
     public static function all(string $guildId): array
     {
         self::ensureRows($guildId);
@@ -78,7 +75,6 @@ final class ModuleService
         return $modules;
     }
 
-    /** @return array<string, mixed>|null */
     public static function get(string $guildId, string $key): ?array
     {
         foreach (self::all($guildId) as $module) {
@@ -90,10 +86,6 @@ final class ModuleService
         return null;
     }
 
-    /**
-     * @param array<string, mixed> $input
-     * @return array<string, mixed>
-     */
     public static function save(string $guildId, string $key, array $input): array
     {
         $definitions = self::definitions();
@@ -126,11 +118,6 @@ final class ModuleService
         return self::get($guildId, $key) ?? [];
     }
 
-    /**
-     * @param array<string, mixed> $input
-     * @param array<string, mixed> $defaults
-     * @return array<string, mixed>
-     */
     private static function sanitize(string $key, array $input, array $defaults): array
     {
         $output = [];
@@ -196,9 +183,6 @@ final class ModuleService
         return $output;
     }
 
-    /**
-     * @return array<int, array{trigger: string, response: string, match: string}>
-     */
     private static function sanitizeCustomResponses(mixed $value): array
     {
         if ($value === null) {

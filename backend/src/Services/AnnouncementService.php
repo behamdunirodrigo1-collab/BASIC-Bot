@@ -5,10 +5,6 @@ namespace Basic\Services;
 
 final class AnnouncementService
 {
-    /**
-     * @param array<string, mixed> $input
-     * @return array{messageId: string, channelId: string, url: string}
-     */
     public static function send(string $guildId, array $input): array
     {
         $channelId = Validator::channelId($input['channelId'] ?? null);
@@ -33,12 +29,6 @@ final class AnnouncementService
         ];
     }
 
-    /**
-     * Converte o embed normalizado do painel no formato da API do Discord.
-     *
-     * @param array<string, mixed> $embed
-     * @return array<string, mixed>
-     */
     public static function toDiscordEmbed(array $embed): array
     {
         $payload = [];

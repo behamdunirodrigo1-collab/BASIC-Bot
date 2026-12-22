@@ -10,8 +10,6 @@ import ServersPage from './pages/ServersPage.jsx';
 import DashboardPage from './pages/DashboardPage.jsx';
 import GeneralSettingsPage from './pages/GeneralSettingsPage.jsx';
 import ModulePage from './pages/ModulePage.jsx';
-import ActivationPage from './pages/ActivationPage.jsx';
-import AdminKeysPage from './pages/AdminKeysPage.jsx';
 
 function Splash({ label = 'Carregando painel...' }) {
   return (
@@ -63,11 +61,6 @@ function GuildLayout() {
     return <Navigate to="/servers" replace />;
   }
 
-  // Servidores sem chave de ativação veem apenas a tela de ativação.
-  if (!server.activated) {
-    return <ActivationPage server={server} />;
-  }
-
   return (
     <GuildProvider key={server.id} guild={server}>
       <AppLayout />
@@ -85,7 +78,6 @@ export default function App() {
 
         <Route element={<RequireAuth />}>
           <Route path="/servers" element={<ServersPage />} />
-          <Route path="/admin/keys" element={<AdminKeysPage />} />
 
           <Route path="/app/:guildId" element={<GuildLayout />}>
             <Route index element={<Navigate to="dashboard" replace />} />

@@ -6,7 +6,6 @@ const STORAGE_KEY = 'basic.selectedGuild';
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
-  const [isOwner, setIsOwner] = useState(false);
   const [loading, setLoading] = useState(true);
   const [servers, setServers] = useState([]);
   const [serversLoading, setServersLoading] = useState(false);
@@ -21,7 +20,6 @@ export function AuthProvider({ children }) {
 
   const clearSession = useCallback(() => {
     setUser(null);
-    setIsOwner(false);
     setServers([]);
     setServersLoading(false);
     setServersError(null);
@@ -30,7 +28,7 @@ export function AuthProvider({ children }) {
     try {
       localStorage.removeItem(STORAGE_KEY);
     } catch {
-      // Ignora armazenamento indisponível.
+      // Armazenamento indisponível.
     }
   }, []);
 
@@ -40,7 +38,7 @@ export function AuthProvider({ children }) {
       if (guildId) localStorage.setItem(STORAGE_KEY, guildId);
       else localStorage.removeItem(STORAGE_KEY);
     } catch {
-      // Ignora armazenamento indisponível.
+      // Armazenamento indisponível.
     }
   }, []);
 
@@ -57,7 +55,7 @@ export function AuthProvider({ children }) {
           try {
             localStorage.removeItem(STORAGE_KEY);
           } catch {
-            // Ignora.
+            // Armazenamento indisponível.
           }
         }
         return null;
@@ -80,13 +78,11 @@ export function AuthProvider({ children }) {
         const me = await apiGet('/me');
         if (cancelled) return;
         setUser(me.user);
-        setIsOwner(Boolean(me.isOwner));
         setCsrfToken(me.csrfToken);
         await loadServers();
       } catch {
         if (!cancelled) {
           setUser(null);
-          setIsOwner(false);
           setCsrfToken('');
         }
       } finally {
@@ -105,14 +101,6 @@ export function AuthProvider({ children }) {
     return () => window.removeEventListener('basic:unauthorized', onUnauthorized);
   }, [clearSession]);
 
-  useEffect(() => {
-    const onAccessChanged = () => {
-      loadServers().catch(() => {});
-    };
-    window.addEventListener('basic:access-changed', onAccessChanged);
-    return () => window.removeEventListener('basic:access-changed', onAccessChanged);
-  }, [loadServers]);
-
   const logout = useCallback(async () => {
     await logoutRequest();
     clearSession();
@@ -125,7 +113,6 @@ export function AuthProvider({ children }) {
 
   const value = useMemo(() => ({
     user,
-    isOwner,
     loading,
     servers,
     serversLoading,
@@ -135,7 +122,7 @@ export function AuthProvider({ children }) {
     selectGuild,
     loadServers,
     logout,
-  }), [user, isOwner, loading, servers, serversLoading, serversError, selectedGuildId, selectedGuild, selectGuild, loadServers, logout]);
+  }), [user, loading, servers, serversLoading, serversError, selectedGuildId, selectedGuild, selectGuild, loadServers, logout]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

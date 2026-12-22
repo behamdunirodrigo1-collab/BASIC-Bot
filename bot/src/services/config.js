@@ -1,16 +1,12 @@
 'use strict';
 
 const { query, parseJson } = require('./database');
-const activation = require('./activation');
 const { MODULE_DEFAULTS } = require('../utils/defaults');
-const { moduleAllowed } = require('../utils/plans');
 const { logger } = require('../utils/logger');
 
 const TTL = 60_000;
 
-/** @type {Map<string, { modules: Map<string, {enabled:boolean, config:object}>, loadedAt:number }>} */
 const cache = new Map();
-/** @type {Map<string, { settings: {accentColor:string, language:string}, loadedAt:number }>} */
 const settingsCache = new Map();
 
 function mergeConfig(defaultConfig, config) {
@@ -18,19 +14,15 @@ function mergeConfig(defaultConfig, config) {
 }
 
 async function loadGuild(guildId) {
-  const [rows, status] = await Promise.all([
-    query(
-      'SELECT module, enabled, config FROM guild_modules WHERE guild_id = ?',
-      [guildId],
-    ),
-    activation.get(guildId),
-  ]);
+  const rows = await query(
+    'SELECT module, enabled, config FROM guild_modules WHERE guild_id = ?',
+    [guildId],
+  );
 
   const modules = new Map();
   for (const [key, definition] of Object.entries(MODULE_DEFAULTS)) {
-    const allowed = status.activated && moduleAllowed(status.plan, key);
     modules.set(key, {
-      enabled: allowed ? definition.defaultEnabled : false,
+      enabled: definition.defaultEnabled,
       config: { ...definition.config },
     });
   }
@@ -38,9 +30,8 @@ async function loadGuild(guildId) {
   for (const row of rows) {
     const definition = MODULE_DEFAULTS[row.module];
     if (!definition) continue;
-    const allowed = status.activated && moduleAllowed(status.plan, row.module);
     modules.set(row.module, {
-      enabled: Boolean(row.enabled) && allowed,
+      enabled: Boolean(row.enabled),
       config: mergeConfig(definition.config, parseJson(row.config, {})),
     });
   }
@@ -97,18 +88,15 @@ function reload(guildId) {
   if (!guildId) {
     cache.clear();
     settingsCache.clear();
-    activation.clear();
     return;
   }
   cache.delete(guildId);
   settingsCache.delete(guildId);
-  activation.reload(guildId);
 }
 
 function clear() {
   cache.clear();
   settingsCache.clear();
-  activation.clear();
 }
 
 module.exports = {

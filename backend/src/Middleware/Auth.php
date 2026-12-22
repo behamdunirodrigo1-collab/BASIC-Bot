@@ -5,7 +5,6 @@ namespace Basic\Middleware;
 
 use Basic\Database\Database;
 use Basic\Http\Response;
-use Basic\Services\Env;
 
 final class Auth
 {
@@ -14,7 +13,6 @@ final class Auth
         return isset($_SESSION['user']) && is_array($_SESSION['user']);
     }
 
-    /** @return array<string, mixed> */
     public static function user(): array
     {
         return $_SESSION['user'] ?? [];
@@ -46,56 +44,12 @@ final class Auth
         }
     }
 
-    /**
-     * ID do Discord configurado como proprietário do BASIC (OWNER_DISCORD_ID).
-     * Retorna string vazia se não configurado ou inválido.
-     */
-    public static function ownerDiscordId(): string
-    {
-        $owner = trim((string) Env::get('OWNER_DISCORD_ID', ''));
-        return preg_match('/^\d{15,25}$/', $owner) === 1 ? $owner : '';
-    }
-
-    public static function isOwner(): bool
-    {
-        if (!self::check()) {
-            return false;
-        }
-
-        $owner = self::ownerDiscordId();
-        if ($owner === '') {
-            return false;
-        }
-
-        return hash_equals($owner, (string) (self::user()['id'] ?? ''));
-    }
-
-    /** Restringe a rota ao proprietário configurado em OWNER_DISCORD_ID. */
-    public static function requireOwner(): void
-    {
-        self::requireLogin();
-
-        if (self::ownerDiscordId() === '') {
-            Response::error(
-                'Acesso administrativo não configurado. Defina OWNER_DISCORD_ID no .env.',
-                403,
-                'owner_not_configured',
-            );
-        }
-
-        if (!self::isOwner()) {
-            Response::error('Acesso restrito ao proprietário do BASIC.', 403, 'forbidden_owner');
-        }
-    }
-
-    /** @return array<int, array<string, mixed>> */
     public static function guilds(): array
     {
         $guilds = $_SESSION['guilds'] ?? [];
         return is_array($guilds) ? $guilds : [];
     }
 
-    /** @return array<int, array<string, mixed>> */
     public static function manageableGuilds(): array
     {
         return array_values(array_filter(self::guilds(), static function (array $guild): bool {
@@ -108,12 +62,6 @@ final class Auth
         }));
     }
 
-    /**
-     * Garante que o usuário autenticado pode administrar o servidor informado
-     * e que o bot está presente nele.
-     *
-     * @return array<string, mixed>
-     */
     public static function requireGuild(string $guildId): array
     {
         self::requireLogin();

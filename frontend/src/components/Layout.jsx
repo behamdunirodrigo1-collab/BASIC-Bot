@@ -1,11 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { ChevronRight, Crown, Lock, LogOut, Menu, Server, X } from 'lucide-react';
+import { ChevronRight, LogOut, Menu, X } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext.jsx';
 import { useGuild } from '../contexts/GuildContext.jsx';
 import { Icon, LogoMark } from '../constants/icons.jsx';
 import { MODULE_MAP, NAV_GROUPS } from '../constants/modules.js';
-import { PLANS, planModules, plansIncluding } from '../constants/plans.js';
 import { formatNumber, guildIconUrl, hexToRgb, isValidHex, userAvatarUrl } from '../services/format.js';
 import { IconButton } from './ui.jsx';
 
@@ -44,7 +43,6 @@ function GuildAvatar({ guild, size = 38 }) {
 function Sidebar({ guild, open, onClose }) {
   const location = useLocation();
   const base = `/app/${guild.id}`;
-  const allowedModules = planModules(guild.plan);
 
   return (
     <>
@@ -85,27 +83,16 @@ function Sidebar({ guild, open, onClose }) {
                   const to = item.type === 'module'
                     ? `${base}/modules/${item.key}`
                     : `${base}/${item.key}`;
-                  const locked = item.type === 'module' && !allowedModules.includes(item.key);
-                  const requiredPlans = locked
-                    ? plansIncluding(item.key).map((key) => PLANS[key].name).join(' ou ')
-                    : '';
                   return (
                     <NavLink
                       key={`${group.label}-${item.key}`}
                       to={to}
                       end
-                      title={locked ? `Disponível no plano ${requiredPlans}` : undefined}
-                      className={({ isActive }) => `nav-item ${isActive ? 'is-active' : ''} ${locked ? 'is-locked' : ''}`.trim()}
+                      className={({ isActive }) => `nav-item ${isActive ? 'is-active' : ''}`.trim()}
                       onClick={onClose}
                     >
                       <Icon name={item.icon} size={17} />
                       <span>{item.name}</span>
-                      {locked && (
-                        <>
-                          <Lock size={13} className="nav-lock" aria-hidden="true" />
-                          <span className="sr-only">Bloqueado no plano atual</span>
-                        </>
-                      )}
                     </NavLink>
                   );
                 })}
@@ -115,19 +102,10 @@ function Sidebar({ guild, open, onClose }) {
         </nav>
 
         <div className="sidebar-footer">
-          <div className={`sidebar-plan sidebar-plan-${guild.plan || 'none'}`}>
-            <span className="sidebar-plan-icon">
-              <Crown size={16} aria-hidden="true" />
-            </span>
-            <div>
-              <strong>Plano {guild.planName || 'não ativado'}</strong>
-              <small>Ativação permanente • {allowedModules.length} módulos</small>
-            </div>
-          </div>
           <div className="sidebar-footer-badge">
             <span className="status-dot status-dot-online" aria-hidden="true" />
             <div>
-              <strong>BASIC v1.0</strong>
+              <strong>BASIC</strong>
               <small>Configuração sincronizada com o bot</small>
             </div>
           </div>
@@ -233,5 +211,3 @@ export default function AppLayout() {
     </div>
   );
 }
-
-export { Server };

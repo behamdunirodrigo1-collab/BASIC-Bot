@@ -5,7 +5,6 @@ namespace Basic\Http;
 
 final class Router
 {
-    /** @var array<int, array{method: string, pattern: string, handler: callable}> */
     private array $routes = [];
 
     public function add(string $method, string $pattern, callable $handler): void

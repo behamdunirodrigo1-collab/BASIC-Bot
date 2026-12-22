@@ -1,12 +1,6 @@
 'use strict';
 
-/**
- * Substitui variáveis de mensagem pelos dados reais do membro/servidor.
- * Variáveis suportadas:
- *   {user} {user.name} {user.tag} {user.id} {user.avatar}
- *   {server} {server.id} {server.icon}
- *   {memberCount} {createdAt} {joinedAt}
- */
+// Variáveis: {user} {user.name} {user.tag} {user.id} {user.avatar} {server} {server.id} {server.icon} {memberCount} {createdAt} {joinedAt}
 function renderVariables(template, { member, guild, user }) {
   if (typeof template !== 'string' || template.length === 0) return '';
 

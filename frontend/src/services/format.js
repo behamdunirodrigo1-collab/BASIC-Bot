@@ -108,10 +108,7 @@ export function slugId(prefix = 'id') {
   return `${prefix}-${Math.random().toString(36).slice(2, 9)}`;
 }
 
-/**
- * Substitui as variáveis suportadas pelo bot por valores de exemplo,
- * apenas para pré-visualização no painel.
- */
+// Valores de exemplo para o preview no painel.
 export function renderPreviewVariables(template, { guild, sampleUser } = {}) {
   const text = String(template || '');
   if (!text) return '';

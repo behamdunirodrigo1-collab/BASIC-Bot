@@ -2,7 +2,7 @@
 
 ## Versões suportadas
 
-Apenas a versão mais recente (linha `1.0.x`) recebe correções de segurança.
+Apenas a versão mais recente (linha `1.1.x`) recebe correções de segurança.
 
 ## Como reportar uma vulnerabilidade
 
@@ -18,8 +18,7 @@ Inclua, se possível:
 - versão/arquivo afetado e ambiente (Node.js, PHP, banco);
 - sugestão de correção, se houver.
 
-Nunca envie tokens reais, senhas, chaves de ativação válidas ou dados pessoais
-de terceiros no relato.
+Nunca envie tokens reais, senhas, segredos ou dados pessoais de terceiros no relato.
 
 ## O que está no escopo
 

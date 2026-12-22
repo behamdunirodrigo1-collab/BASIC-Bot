@@ -89,14 +89,12 @@ echo.
 echo ============================================================
 echo   Proximos passos
 echo ============================================================
-echo  1. Edite o arquivo .env com as credenciais do Discord, o INTERNAL_SECRET
-echo     e o OWNER_DISCORD_ID (seu ID numerico do Discord).
+echo  1. Edite o arquivo .env com as credenciais do Discord e o INTERNAL_SECRET.
 echo  2. Com o MySQL/MariaDB ligado, importe o banco:
 echo       mysql -u root -p ^< database\schema.sql
 echo     (banco ja existente: php database\migrate.php)
 echo  3. Execute start.bat para iniciar a API, o bot e o painel.
-echo  4. Entre no painel, gere uma chave em Chaves de ativacao (/admin/keys)
-echo     e ative o servidor na tela de ativacao.
+echo  4. Entre no painel com o Discord e escolha seu servidor.
 echo.
 pause
 exit /b 0

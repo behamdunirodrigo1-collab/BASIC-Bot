@@ -1,10 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { apiGet } from '../services/api.js';
 
-/**
- * Carrega um recurso GET do backend e expõe estados de carregamento/erro.
- * Se o caminho mudar (troca de servidor), os dados são recarregados.
- */
 export function useResource(path) {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);

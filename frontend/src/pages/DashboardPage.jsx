@@ -7,7 +7,6 @@ import {
   Clock,
   LayoutDashboard,
   Lightbulb,
-  Lock,
   MessageSquare,
   MousePointerClick,
   RefreshCw,
@@ -91,11 +90,6 @@ export default function DashboardPage() {
         description="Acompanhe o status do bot, os módulos ativos e as últimas alterações administrativas."
         actions={(
           <>
-            {guild?.planName && (
-              <Badge tone="neutral" className={`badge-plan badge-plan-${guild.plan}`}>
-                Plano {guild.planName}
-              </Badge>
-            )}
             <Button variant="secondary" icon={RefreshCw} onClick={() => load(true)} loading={refreshing}>
               Atualizar
             </Button>
@@ -132,33 +126,25 @@ export default function DashboardPage() {
               icon={Sparkles}
             />
             <div className="dash-modules-grid">
-              {data.modules.map((module) => {
-                const locked = module.available === false;
-                return (
-                  <Link
-                    key={module.key}
-                    to={`${base}/modules/${module.key}`}
-                    className={`dash-module-row ${locked ? 'is-locked' : ''}`.trim()}
-                    title={locked ? `Disponível em um plano superior ao ${guild?.planName || 'atual'}` : undefined}
-                  >
-                    <span className="dash-module-icon">
-                      <Icon name={module.icon} size={17} />
-                    </span>
-                    <span className="dash-module-copy">
-                      <strong>{module.name}</strong>
-                      <small>{module.category}</small>
-                    </span>
-                    {locked ? (
-                      <Badge tone="warning"><Lock size={11} aria-hidden="true" /> Bloqueado</Badge>
-                    ) : (
-                      <Badge tone={module.enabled ? 'success' : 'neutral'} dot>
-                        {module.enabled ? 'Ativo' : 'Inativo'}
-                      </Badge>
-                    )}
-                    <ChevronRight size={16} className="dash-module-arrow" aria-hidden="true" />
-                  </Link>
-                );
-              })}
+              {data.modules.map((module) => (
+                <Link
+                  key={module.key}
+                  to={`${base}/modules/${module.key}`}
+                  className="dash-module-row"
+                >
+                  <span className="dash-module-icon">
+                    <Icon name={module.icon} size={17} />
+                  </span>
+                  <span className="dash-module-copy">
+                    <strong>{module.name}</strong>
+                    <small>{module.category}</small>
+                  </span>
+                  <Badge tone={module.enabled ? 'success' : 'neutral'} dot>
+                    {module.enabled ? 'Ativo' : 'Inativo'}
+                  </Badge>
+                  <ChevronRight size={16} className="dash-module-arrow" aria-hidden="true" />
+                </Link>
+              ))}
             </div>
           </Card>
 

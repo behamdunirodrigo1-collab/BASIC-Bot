@@ -5,10 +5,6 @@ import { useToast } from '../contexts/ToastContext.jsx';
 
 const clone = (value) => JSON.parse(JSON.stringify(value ?? null));
 
-/**
- * Carrega e salva a configuração de um módulo do servidor selecionado.
- * Mantém o rascunho (enabled + config), detecta alterações não salvas e notifica o bot.
- */
 export function useModule(moduleKey) {
   const { guildId } = useGuild();
   const toast = useToast();

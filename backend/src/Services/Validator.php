@@ -95,7 +95,6 @@ final class Validator
         return $id;
     }
 
-    /** @return array<int, string> */
     public static function roleIds(mixed $value, int $max = 25): array
     {
         if ($value === null) {
@@ -143,7 +142,6 @@ final class Validator
         return strtoupper($color);
     }
 
-    /** @return array<int, string> */
     public static function stringArray(mixed $value, int $maxItems = 50, int $maxLength = 500): array
     {
         if ($value === null) {
@@ -222,11 +220,6 @@ final class Validator
         return self::url($string, $max);
     }
 
-    /**
-     * Valida e normaliza um embed vindo do painel.
-     *
-     * @return array<string, mixed>
-     */
     public static function embed(mixed $value): array
     {
         if (!is_array($value)) {
@@ -313,7 +306,6 @@ final class Validator
         return $embed;
     }
 
-    /** @return array<string, mixed> */
     public static function jsonDecode(?string $json): array
     {
         if ($json === null || $json === '') {
