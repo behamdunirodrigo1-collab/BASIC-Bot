@@ -35,7 +35,6 @@ PHP 8.2+ (API REST + OAuth2, sem framework) · MySQL/MariaDB.
 - [Segurança](#segurança)
 - [Solução de problemas](#solução-de-problemas)
 - [Produção — Deploy em VPS (passo a passo)](#produção--deploy-em-vps-passo-a-passo)
-- [Changelog](CHANGELOG.md)
 - [Licença](#licença)
 
 ---
@@ -220,7 +219,6 @@ BASIC/
 │  ├─ basic-backup.service    Unidade systemd do backup
 │  └─ basic-backup.timer      Timer diário (03:00) do backup
 ├─ .env.example               Modelo de variáveis de ambiente
-├─ CHANGELOG.md               Histórico de versões
 ├─ LICENSE                    Licença proprietária (todos os direitos reservados)
 ├─ SECURITY.md                Política de segurança e canal de denúncia
 ├─ install.bat                Instalação no Windows (dependências, .env e build)
@@ -890,5 +888,4 @@ titular.
 Veja o texto completo em [LICENSE](LICENSE). Para licenciamento comercial, entre em contato
 pelo perfil no GitHub do titular.
 
-As alterações de cada versão estão documentadas no [CHANGELOG.md](CHANGELOG.md); para
-relatar vulnerabilidades, siga a [Política de Segurança](SECURITY.md).
+Para relatar vulnerabilidades, siga a [Política de Segurança](SECURITY.md).
