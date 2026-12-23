@@ -34,7 +34,10 @@ final class AutoMessageService
             ],
         );
 
-        $row = Database::fetch('SELECT * FROM auto_messages WHERE id = ? LIMIT 1', [Database::lastInsertId()]);
+        $row = Database::fetch(
+            'SELECT * FROM auto_messages WHERE id = ? AND guild_id = ? LIMIT 1',
+            [Database::lastInsertId(), $guildId],
+        );
         return self::map($row ?? []);
     }
 
@@ -54,7 +57,7 @@ final class AutoMessageService
         Database::query(
             'UPDATE auto_messages
              SET channel_id = ?, content = ?, embed = ?, enabled = ?, sort_order = ?
-             WHERE id = ?',
+             WHERE id = ? AND guild_id = ?',
             [
                 $data['channelId'],
                 $data['content'],
@@ -62,10 +65,14 @@ final class AutoMessageService
                 $data['enabled'] ? 1 : 0,
                 $data['sortOrder'],
                 $id,
+                $guildId,
             ],
         );
 
-        $row = Database::fetch('SELECT * FROM auto_messages WHERE id = ? LIMIT 1', [$id]);
+        $row = Database::fetch(
+            'SELECT * FROM auto_messages WHERE id = ? AND guild_id = ? LIMIT 1',
+            [$id, $guildId],
+        );
         return self::map($row ?? []);
     }
 
@@ -80,7 +87,7 @@ final class AutoMessageService
             throw new ValidationException('Mensagem automática não encontrada.');
         }
 
-        Database::query('DELETE FROM auto_messages WHERE id = ?', [$id]);
+        Database::query('DELETE FROM auto_messages WHERE id = ? AND guild_id = ?', [$id, $guildId]);
     }
 
     private static function validate(array $input): array

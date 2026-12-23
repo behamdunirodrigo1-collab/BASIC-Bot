@@ -52,8 +52,11 @@ final class ServerController
             $ids,
         );
 
-        $botRow = Database::fetch('SELECT last_heartbeat FROM bot_status WHERE id = 1 LIMIT 1');
-        $online = self::botOnline($botRow);
+        $botRow = Database::fetch(
+            'SELECT COALESCE(last_heartbeat > (NOW() - INTERVAL 120 SECOND), 0) AS is_online
+             FROM bot_status WHERE id = 1 LIMIT 1',
+        );
+        $online = (bool) ($botRow['is_online'] ?? false);
 
         $servers = array_map(static function (array $row) use ($sessionById, $online): array {
             $id = (string) $row['guild_id'];
@@ -99,7 +102,11 @@ final class ServerController
             [$id],
         );
 
-        $botRow = Database::fetch('SELECT last_heartbeat, ping, uptime_seconds, guild_count FROM bot_status WHERE id = 1 LIMIT 1');
+        $botRow = Database::fetch(
+            'SELECT last_heartbeat, ping, uptime_seconds, guild_count,
+                    COALESCE(last_heartbeat > (NOW() - INTERVAL 120 SECOND), 0) AS is_online
+             FROM bot_status WHERE id = 1 LIMIT 1',
+        );
 
         Response::json([
             'guild' => [
@@ -127,7 +134,7 @@ final class ServerController
                 'enabled' => $module['enabled'],
             ], $modules),
             'bot' => [
-                'online' => self::botOnline($botRow),
+                'online' => (bool) ($botRow['is_online'] ?? false),
                 'ping' => (int) ($botRow['ping'] ?? 0),
                 'uptime' => (int) ($botRow['uptime_seconds'] ?? 0),
                 'guilds' => (int) ($botRow['guild_count'] ?? 0),
@@ -208,16 +215,6 @@ final class ServerController
         BotNotifier::reload($id);
 
         Response::json(['settings' => $settings]);
-    }
-
-    private static function botOnline(?array $row): bool
-    {
-        if ($row === null || empty($row['last_heartbeat'])) {
-            return false;
-        }
-
-        $timestamp = strtotime((string) $row['last_heartbeat']);
-        return $timestamp !== false && $timestamp > time() - 120;
     }
 
     private static function toIso(?string $value): ?string

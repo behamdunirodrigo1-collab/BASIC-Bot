@@ -9,6 +9,10 @@ final class RolePanelService
 {
     private const MODES = ['buttons', 'select', 'reaction'];
     private const STYLES = ['primary', 'secondary', 'success', 'danger'];
+    private const EMOJIS = [
+        '1️⃣', '2️⃣', '3️⃣', '4️⃣', '5️⃣', '6️⃣', '7️⃣', '8️⃣', '9️⃣', '🔟',
+        '🔵', '🟢', '🟡', '🔴', '🟣', '🟠', '⚫', '⚪', '🔶', '🔷',
+    ];
 
     public static function list(string $guildId): array
     {
@@ -103,11 +107,11 @@ final class RolePanelService
 
         $data = self::validate($guildId, $input);
 
-        Database::transaction(static function () use ($panelId, $data): void {
+        Database::transaction(static function () use ($guildId, $panelId, $data): void {
             Database::query(
                 'UPDATE role_panels
                  SET channel_id = ?, title = ?, description = ?, mode = ?, placeholder = ?
-                 WHERE id = ?',
+                 WHERE id = ? AND guild_id = ?',
                 [
                     $data['channelId'],
                     $data['title'],
@@ -115,6 +119,7 @@ final class RolePanelService
                     $data['mode'],
                     $data['placeholder'],
                     $panelId,
+                    $guildId,
                 ],
             );
 
@@ -136,7 +141,7 @@ final class RolePanelService
                 error_log('[BASIC][Painel] Falha ao remover mensagem antiga: ' . $exception->getMessage());
             }
 
-            Database::query('UPDATE role_panels SET message_id = NULL WHERE id = ?', [$panelId]);
+            Database::query('UPDATE role_panels SET message_id = NULL WHERE id = ? AND guild_id = ?', [$panelId, $guildId]);
         }
 
         $result = self::publishPanel($guildId, $panelId);
@@ -167,13 +172,13 @@ final class RolePanelService
             }
         }
 
-        Database::query('DELETE FROM role_panels WHERE id = ?', [$panelId]);
+        Database::query('DELETE FROM role_panels WHERE id = ? AND guild_id = ?', [$panelId, $guildId]);
     }
 
     public static function publishPanel(string $guildId, int $panelId): array
     {
-        $panel = self::rawPanel($panelId);
-        if ($panel === null || $panel['guild_id'] !== $guildId) {
+        $panel = self::rawPanel($guildId, $panelId);
+        if ($panel === null) {
             throw new ValidationException('Painel não encontrado.');
         }
 
@@ -198,13 +203,16 @@ final class RolePanelService
                 } catch (\Throwable) {
                     // Ignora: a mensagem pode já ter sido removida.
                 }
-                Database::query('UPDATE role_panels SET message_id = NULL WHERE id = ?', [$panelId]);
+                Database::query('UPDATE role_panels SET message_id = NULL WHERE id = ? AND guild_id = ?', [$panelId, $guildId]);
             }
 
             $message = DiscordApi::sendMessage((string) $panel['channel_id'], $payload);
             $messageId = (string) ($message['id'] ?? '');
 
-            Database::query('UPDATE role_panels SET message_id = ? WHERE id = ?', [$messageId, $panelId]);
+            Database::query(
+                'UPDATE role_panels SET message_id = ? WHERE id = ? AND guild_id = ?',
+                [$messageId, $panelId, $guildId],
+            );
 
             if ($panel['mode'] === 'reaction') {
                 self::addReactions((string) $panel['channel_id'], $messageId, $panel['options']);
@@ -373,7 +381,7 @@ final class RolePanelService
 
         $options = [];
         $seen = [];
-        foreach ($rawOptions as $index => $rawOption) {
+        foreach ($rawOptions as $rawOption) {
             if (!is_array($rawOption)) {
                 continue;
             }
@@ -403,6 +411,11 @@ final class RolePanelService
             }
 
             $emoji = self::normalizeEmoji(Validator::string($rawOption['emoji'] ?? '', '', 100));
+            $sortOrder = count($options);
+            if ($mode === 'reaction' && $emoji === '') {
+                $emoji = self::numberEmoji($sortOrder);
+            }
+
             $descriptionOption = Validator::string($rawOption['description'] ?? '', '', 100);
             $style = (string) ($rawOption['style'] ?? 'secondary');
             if (!in_array($style, self::STYLES, true)) {
@@ -415,7 +428,7 @@ final class RolePanelService
                 'emoji' => $emoji,
                 'description' => $descriptionOption,
                 'style' => $style,
-                'sortOrder' => $index,
+                'sortOrder' => $sortOrder,
             ];
         }
 
@@ -452,9 +465,12 @@ final class RolePanelService
         }
     }
 
-    private static function rawPanel(int $panelId): ?array
+    private static function rawPanel(string $guildId, int $panelId): ?array
     {
-        $panel = Database::fetch('SELECT * FROM role_panels WHERE id = ? LIMIT 1', [$panelId]);
+        $panel = Database::fetch(
+            'SELECT * FROM role_panels WHERE id = ? AND guild_id = ? LIMIT 1',
+            [$panelId, $guildId],
+        );
         if ($panel === null) {
             return null;
         }
@@ -530,7 +546,6 @@ final class RolePanelService
 
     private static function numberEmoji(int $index): string
     {
-        $emojis = ['1️⃣', '2️⃣', '3️⃣', '4️⃣', '5️⃣', '6️⃣', '7️⃣', '8️⃣', '9️⃣', '🔟'];
-        return $emojis[$index] ?? '🔹';
+        return self::EMOJIS[$index] ?? '🔹';
     }
 }

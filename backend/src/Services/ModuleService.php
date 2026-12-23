@@ -94,14 +94,27 @@ final class ModuleService
         }
 
         $definition = $definitions[$key];
-        $enabled = Validator::bool($input['enabled'] ?? false);
-        $configInput = $input['config'] ?? [];
-        if (!is_array($configInput)) {
+        $hasEnabled = array_key_exists('enabled', $input);
+        $enabledInput = $hasEnabled ? Validator::bool($input['enabled']) : null;
+        $hasConfig = array_key_exists('config', $input);
+        if ($hasConfig && !is_array($input['config'])) {
             throw new ValidationException('Configuração do módulo inválida.');
         }
 
-        $config = self::sanitize($key, $configInput, $definition['defaultConfig'] ?? []);
         self::ensureRows($guildId);
+        $existing = Database::fetch(
+            'SELECT enabled, config FROM guild_modules WHERE guild_id = ? AND module = ? LIMIT 1',
+            [$guildId, $key],
+        );
+
+        $enabled = $hasEnabled ? $enabledInput : (bool) ($existing['enabled'] ?? false);
+        if ($hasConfig) {
+            $config = self::sanitize($key, $input['config'], $definition['defaultConfig'] ?? []);
+            $configJson = json_encode($config, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        } else {
+            $configJson = $existing['config']
+                ?? json_encode($definition['defaultConfig'] ?? [], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        }
 
         Database::query(
             'INSERT INTO guild_modules (guild_id, module, enabled, config)
@@ -111,7 +124,7 @@ final class ModuleService
                 $guildId,
                 $key,
                 $enabled ? 1 : 0,
-                json_encode($config, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+                $configJson,
             ],
         );
 

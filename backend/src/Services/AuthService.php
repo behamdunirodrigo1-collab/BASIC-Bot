@@ -155,15 +155,17 @@ final class AuthService
 
         if (ini_get('session.use_cookies')) {
             $params = session_get_cookie_params();
-            setcookie(
-                session_name(),
-                '',
-                time() - 42000,
-                $params['path'],
-                $params['domain'],
-                (bool) $params['secure'],
-                (bool) $params['httponly'],
-            );
+            $cookie = [
+                'expires' => time() - 42000,
+                'path' => $params['path'],
+                'secure' => (bool) $params['secure'],
+                'httponly' => (bool) $params['httponly'],
+                'samesite' => $params['samesite'] ?: 'Lax',
+            ];
+            if (!empty($params['domain'])) {
+                $cookie['domain'] = $params['domain'];
+            }
+            setcookie(session_name(), '', $cookie);
         }
 
         session_destroy();
