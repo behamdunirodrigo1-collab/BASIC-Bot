@@ -37,6 +37,8 @@ export function GuildProvider({ guild, children }) {
 
     if (settingsResult.status === 'fulfilled' && settingsResult.value?.settings) {
       setSettingsState((current) => ({ ...current, ...settingsResult.value.settings }));
+    } else if (settingsResult.status === 'rejected') {
+      failures.push(settingsResult.reason?.message || 'Falha ao carregar as configurações gerais.');
     }
 
     const discordFailures = [];

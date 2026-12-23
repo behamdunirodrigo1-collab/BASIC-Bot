@@ -849,12 +849,6 @@
   white-space: nowrap;
 }
 
-.embed-notice {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
 /* Cargos por botões / painéis */
 
 .panel-toolbar {

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { apiGet, apiPut } from '../services/api.js';
 import { useGuild } from '../contexts/GuildContext.jsx';
 import { useToast } from '../contexts/ToastContext.jsx';
@@ -8,6 +8,7 @@ const clone = (value) => JSON.parse(JSON.stringify(value ?? null));
 export function useModule(moduleKey) {
   const { guildId } = useGuild();
   const toast = useToast();
+  const requestRef = useRef(0);
 
   const [module, setModule] = useState(null);
   const [enabled, setEnabled] = useState(false);
@@ -27,20 +28,26 @@ export function useModule(moduleKey) {
   }, []);
 
   const load = useCallback(async () => {
+    const requestId = ++requestRef.current;
     setLoading(true);
     setError(null);
     try {
       const data = await apiGet(`/servers/${guildId}/modules/${moduleKey}`);
+      if (requestId !== requestRef.current) return;
       applyModule(data?.module);
     } catch (loadError) {
+      if (requestId !== requestRef.current) return;
       setError(loadError.message || 'Não foi possível carregar o módulo.');
     } finally {
-      setLoading(false);
+      if (requestId === requestRef.current) setLoading(false);
     }
   }, [guildId, moduleKey, applyModule]);
 
   useEffect(() => {
     load();
+    return () => {
+      requestRef.current += 1;
+    };
   }, [load]);
 
   const dirty = useMemo(

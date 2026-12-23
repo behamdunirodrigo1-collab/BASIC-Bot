@@ -119,12 +119,10 @@ export default function EmbedPreview({ embed, colorFallback = '#5865F2', classNa
         )}
       </div>
 
-      {(data.footer.trim() || true) && (
-        <footer className="dc-footer">
-          {data.footer.trim() && <span>{renderInline(data.footer, 'footer')}</span>}
-          <span className="dc-footer-time">Hoje às {formatPreviewTime()}</span>
-        </footer>
-      )}
+      <footer className="dc-footer">
+        {data.footer.trim() && <span>{renderInline(data.footer, 'footer')}</span>}
+        <span className="dc-footer-time">Hoje às {formatPreviewTime()}</span>
+      </footer>
     </article>
   );
 }
