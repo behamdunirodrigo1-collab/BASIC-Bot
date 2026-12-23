@@ -446,7 +446,7 @@ Todas as rotas ficam sob `/api` (exceto `/auth/*`). Requisições de escrita exi
   ID da sessão é regenerado no login e a sessão é destruída no logout.
 - **OAuth2:** `state` aleatório por login, validado com `hash_equals`; `prompt=consent`.
 - **CSRF:** token por sessão exigido em `POST`/`PUT`/`DELETE` (`X-CSRF-Token`) e
-  verificação de `Origin` contra `FRONTEND_URL` em toda escrita da API.
+  verificação de `Origin` contra `FRONTEND_URL` em toda escrita, inclusive `/auth/logout`.
 - **Autorização por servidor:** checagem de dono/`ADMINISTRATOR`/`MANAGE_GUILD` e
   confirmação de que o servidor existe no banco com `bot_present = 1`.
 - **SQL:** todas as consultas usam PDO com prepared statements; configurações JSON são

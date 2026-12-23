@@ -4,6 +4,40 @@ Todas as mudanças notáveis do BASIC são documentadas neste arquivo. O formato
 segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o
 versionamento segue o [SemVer](https://semver.org/lang/pt-BR/).
 
+## [1.1.1] - 2026-12-22
+
+### Corrigido
+
+- Isolamento por servidor (`guild_id`) nas escritas e consultas de painéis de
+  cargos, mensagens automáticas, enquetes, sugestões e feedback no backend e no
+  bot; IDs de outro servidor passam a ser rejeitados.
+- `Validator` rejeita arrays, objetos e booleanos em campos escalares (IDs,
+  cor, URL e imagem) com erro de validação em vez de erro interno.
+- `ModuleService` preserva `enabled` e `config` quando apenas um dos campos é
+  enviado em um `PUT` parcial.
+- Painéis de cargos: limites de 20 cargos no modo reação e 25 nos demais,
+  fallback de 20 emojis distintos para reações e bloqueio de cargos integrados
+  e `@everyone` também ao reagir.
+- Enquetes: criação com transação, votação unificada para botões e menu,
+  limpeza do registro se o envio ao Discord falhar e validação de pergunta vazia.
+- Sugestões e feedback: rejeição de texto só com espaços, escritas escopadas
+  por servidor e limpeza do registro órfão se o envio ao Discord falhar.
+- Mensagens automáticas: intervalo calculado no banco, rodízio que continua
+  após mensagens inválidas, estado atualizado só após envio bem-sucedido e
+  avisos de falha sem repetição.
+- Status online do bot calculado no SQL em `/api/health`, na lista de
+  servidores e na visão geral; `/status` do bot consulta o banco de verdade.
+- API interna do bot: comparação de segredo em tempo constante e validação de
+  corpo e `guildId` em `POST /reload`.
+- Logout: cookie removido com os mesmos atributos (`HttpOnly`, `SameSite`,
+  `Secure`) e validação de `Origin` aplicada também a `/auth/logout`.
+- Frontend: respostas antigas ignoradas ao trocar de servidor/rota e falha ao
+  carregar configurações gerais passa a ser informada no aviso de erro.
+
+### Removido
+
+- Código, estilos e exports sem uso no frontend e no bot.
+
 ## [1.1.0] - 2026-12-22
 
 ### Removido
