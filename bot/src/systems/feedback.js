@@ -51,6 +51,7 @@ function buildComponents(feedback) {
 
 async function createFeedback(interaction) {
   const content = interaction.options.getString('mensagem', true).trim();
+  if (!content) throw new UserError('Escreva sua mensagem de feedback.');
 
   const module = await config.get(interaction.guildId, 'feedback');
   if (!module.enabled) throw new UserError('O sistema de feedback está desativado neste servidor.');
@@ -74,13 +75,24 @@ async function createFeedback(interaction) {
     created_at: new Date(),
   };
 
-  const message = await channel.send({
-    embeds: [buildEmbed(feedback, module.config, interaction.guild.name)],
-    components: buildComponents(feedback),
-    allowedMentions: { parse: [] },
-  });
+  let message;
+  try {
+    message = await channel.send({
+      embeds: [buildEmbed(feedback, module.config, interaction.guild.name)],
+      components: buildComponents(feedback),
+      allowedMentions: { parse: [] },
+    });
+  } catch (error) {
+    await query('DELETE FROM feedback WHERE id = ? AND guild_id = ?', [feedback.id, interaction.guildId]).catch((cleanupError) => {
+      logger.error('Falha ao remover feedback sem mensagem publicada:', cleanupError.message);
+    });
+    throw error;
+  }
 
-  await query('UPDATE feedback SET message_id = ? WHERE id = ?', [message.id, feedback.id]);
+  await query(
+    'UPDATE feedback SET message_id = ? WHERE id = ? AND guild_id = ?',
+    [message.id, feedback.id, interaction.guildId],
+  );
 
   return { feedback, message, channel };
 }
@@ -113,10 +125,11 @@ async function handleButton(interaction) {
       return;
     }
 
-    await query('UPDATE feedback SET status = ?, resolved_by = ? WHERE id = ?', [
+    await query('UPDATE feedback SET status = ?, resolved_by = ? WHERE id = ? AND guild_id = ?', [
       'resolved',
       interaction.user.id,
       feedback.id,
+      interaction.guildId,
     ]);
     feedback.status = 'resolved';
     feedback.resolved_by = interaction.user.id;

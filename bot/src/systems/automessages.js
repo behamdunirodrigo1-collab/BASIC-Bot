@@ -65,6 +65,14 @@ function buildEmbed(data) {
   return hasContent ? embed : null;
 }
 
+const warned = new Set();
+
+function warnOnce(key, message) {
+  if (warned.has(key)) return;
+  warned.add(key);
+  logger.warn(message);
+}
+
 async function tick(client) {
   const rows = await query(
     `SELECT m.guild_id, m.config
@@ -79,14 +87,14 @@ async function tick(client) {
       const intervalMinutes = Math.min(Math.max(Number(config.intervalMinutes) || 60, 5), 10080);
 
       const states = await query(
-        'SELECT last_sent_at, next_index FROM auto_message_state WHERE guild_id = ? LIMIT 1',
+        `SELECT next_index, TIMESTAMPDIFF(SECOND, last_sent_at, NOW()) AS elapsed_seconds
+         FROM auto_message_state WHERE guild_id = ? LIMIT 1`,
         [row.guild_id],
       );
-      const state = states[0] || { last_sent_at: null, next_index: 0 };
+      const state = states[0] || { elapsed_seconds: null, next_index: 0 };
 
-      if (state.last_sent_at) {
-        const elapsedMs = Date.now() - new Date(state.last_sent_at).getTime();
-        if (elapsedMs < intervalMinutes * 60_000) continue;
+      if (state.elapsed_seconds !== null && Number(state.elapsed_seconds) < intervalMinutes * 60) {
+        continue;
       }
 
       const messages = await query(
@@ -100,33 +108,68 @@ async function tick(client) {
       const guild = client.guilds.cache.get(row.guild_id);
       if (!guild) continue;
 
-      const index = Number(state.next_index || 0) % messages.length;
-      const message = messages[index];
+      const startIndex = Number(state.next_index || 0) % messages.length;
+      let nextIndex = null;
 
-      let channel = guild.channels.cache.get(message.channel_id);
-      if (!channel) {
-        channel = await guild.channels.fetch(message.channel_id).catch(() => null);
+      for (let offset = 0; offset < messages.length; offset += 1) {
+        const index = (startIndex + offset) % messages.length;
+        const message = messages[index];
+        const warningKey = `${row.guild_id}:${message.id}`;
+
+        let channel = guild.channels.cache.get(message.channel_id);
+        if (!channel) {
+          channel = await guild.channels.fetch(message.channel_id).catch(() => null);
+        }
+        if (!channel || !channel.isTextBased()) {
+          warnOnce(
+            `${warningKey}:channel`,
+            `Mensagem automática #${message.id} de ${row.guild_id} ignorada: canal ${message.channel_id} inválido.`,
+          );
+          continue;
+        }
+
+        const embed = buildEmbed(parseJson(message.embed, null));
+        const payload = {
+          content: message.content ? String(message.content).slice(0, 2000) : undefined,
+          embeds: embed ? [embed] : [],
+          allowedMentions: { parse: [] },
+        };
+
+        if (!payload.content && payload.embeds.length === 0) {
+          warnOnce(
+            `${warningKey}:empty`,
+            `Mensagem automática #${message.id} de ${row.guild_id} ignorada: sem texto nem embed válido.`,
+          );
+          continue;
+        }
+
+        try {
+          await channel.send(payload);
+        } catch (error) {
+          warnOnce(
+            `${warningKey}:send`,
+            `Falha ao enviar mensagem automática #${message.id} em ${row.guild_id}: ${error.message}`,
+          );
+          continue;
+        }
+
+        warned.delete(`${warningKey}:channel`);
+        warned.delete(`${warningKey}:empty`);
+        warned.delete(`${warningKey}:send`);
+        nextIndex = (index + 1) % messages.length;
+        break;
       }
-      if (!channel || !channel.isTextBased()) continue;
 
-      const embed = buildEmbed(parseJson(message.embed, null));
-      const payload = {
-        content: message.content ? String(message.content).slice(0, 2000) : undefined,
-        embeds: embed ? [embed] : [],
-        allowedMentions: { parse: [] },
-      };
+      if (nextIndex === null) continue;
 
-      if (!payload.content && payload.embeds.length === 0) continue;
-
-      await channel.send(payload);
       await query(
         `INSERT INTO auto_message_state (guild_id, last_sent_at, next_index)
          VALUES (?, NOW(), ?)
-         ON DUPLICATE KEY UPDATE last_sent_at = NOW(), next_index = VALUES(next_index)`,
-        [row.guild_id, (index + 1) % messages.length],
+         ON DUPLICATE KEY UPDATE last_sent_at = VALUES(last_sent_at), next_index = VALUES(next_index)`,
+        [row.guild_id, nextIndex],
       );
     } catch (error) {
-      logger.error(`Falha ao enviar mensagem automática em ${row.guild_id}:`, error.message);
+      logger.error(`Falha ao processar mensagens automáticas em ${row.guild_id}:`, error.message);
     }
   }
 }

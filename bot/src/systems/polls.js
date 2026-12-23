@@ -8,7 +8,7 @@ const {
   StringSelectMenuBuilder,
 } = require('discord.js');
 const config = require('../services/config');
-const { query } = require('../services/database');
+const { query, withTransaction } = require('../services/database');
 const { normalizeColor } = require('../utils/embeds');
 const { resolveTextChannel } = require('../utils/channels');
 const { UserError } = require('../utils/errors');
@@ -16,8 +16,11 @@ const { logger } = require('../utils/logger');
 
 const NUMBER_EMOJIS = ['1️⃣', '2️⃣', '3️⃣', '4️⃣', '5️⃣', '6️⃣', '7️⃣', '8️⃣', '9️⃣', '🔟'];
 
-async function getPollWithOptions(pollId) {
-  const polls = await query('SELECT * FROM polls WHERE id = ? LIMIT 1', [pollId]);
+async function getPollWithOptions(pollId, guildId) {
+  const polls = await query(
+    'SELECT * FROM polls WHERE id = ? AND guild_id = ? LIMIT 1',
+    [pollId, guildId],
+  );
   if (polls.length === 0) return null;
 
   const options = await query(
@@ -92,6 +95,11 @@ async function createPoll(interaction, { question, options, channel }) {
   const module = await config.get(interaction.guildId, 'polls');
   if (!module.enabled) throw new UserError('O sistema de enquetes está desativado neste servidor.');
 
+  const cleanQuestion = String(question || '').trim();
+  if (!cleanQuestion) {
+    throw new UserError('Escreva a pergunta da enquete.');
+  }
+
   const cleaned = options
     .map((option) => option.trim())
     .filter(Boolean)
@@ -106,34 +114,49 @@ async function createPoll(interaction, { question, options, channel }) {
     throw new UserError('As opções precisam ser diferentes entre si.');
   }
 
-  const result = await query(
-    'INSERT INTO polls (guild_id, channel_id, author_id, question) VALUES (?, ?, ?, ?)',
-    [interaction.guildId, channel.id, interaction.user.id, question.slice(0, 300)],
-  );
-  const pollId = result.insertId;
-
-  for (let index = 0; index < unique.length; index += 1) {
-    await query(
-      'INSERT INTO poll_options (poll_id, label, sort_order) VALUES (?, ?, ?)',
-      [pollId, unique[index].slice(0, 100), index],
+  const pollId = await withTransaction(async (tx) => {
+    const result = await tx.query(
+      'INSERT INTO polls (guild_id, channel_id, author_id, question) VALUES (?, ?, ?, ?)',
+      [interaction.guildId, channel.id, interaction.user.id, cleanQuestion.slice(0, 300)],
     );
-  }
+    const id = result.insertId;
 
-  const data = await getPollWithOptions(pollId);
-  const settings = await config.getSettings(interaction.guildId);
+    for (let index = 0; index < unique.length; index += 1) {
+      await tx.query(
+        'INSERT INTO poll_options (poll_id, label, sort_order) VALUES (?, ?, ?)',
+        [id, unique[index].slice(0, 100), index],
+      );
+    }
 
-  const message = await channel.send({
-    embeds: [buildEmbed(data, settings.accentColor)],
-    components: buildComponents(data),
+    return id;
   });
 
-  await query('UPDATE polls SET message_id = ? WHERE id = ?', [message.id, pollId]);
+  const data = await getPollWithOptions(pollId, interaction.guildId);
+  const settings = await config.getSettings(interaction.guildId);
+
+  let message;
+  try {
+    message = await channel.send({
+      embeds: [buildEmbed(data, settings.accentColor)],
+      components: buildComponents(data),
+    });
+  } catch (error) {
+    await query('DELETE FROM polls WHERE id = ? AND guild_id = ?', [pollId, interaction.guildId]).catch((cleanupError) => {
+      logger.error('Falha ao remover enquete sem mensagem publicada:', cleanupError.message);
+    });
+    throw error;
+  }
+
+  await query(
+    'UPDATE polls SET message_id = ? WHERE id = ? AND guild_id = ?',
+    [message.id, pollId, interaction.guildId],
+  );
 
   return { pollId, message, channel };
 }
 
 async function refreshPollMessage(interaction, pollId) {
-  const data = await getPollWithOptions(pollId);
+  const data = await getPollWithOptions(pollId, interaction.guildId);
   if (!data) return;
 
   const settings = await config.getSettings(interaction.guildId);
@@ -149,11 +172,14 @@ async function refreshPollMessage(interaction, pollId) {
   return data;
 }
 
-async function handleButton(interaction) {
-  const [, pollId, optionId] = interaction.customId.split(':');
-
+async function registerVote(interaction, pollId, optionId) {
   try {
-    const data = await getPollWithOptions(pollId);
+    if (!pollId) {
+      await interaction.reply({ content: 'Esta enquete não existe mais.', ephemeral: true });
+      return;
+    }
+
+    const data = await getPollWithOptions(pollId, interaction.guildId);
     if (!data) {
       await interaction.reply({ content: 'Esta enquete não existe mais.', ephemeral: true });
       return;
@@ -191,47 +217,14 @@ async function handleButton(interaction) {
   }
 }
 
+async function handleButton(interaction) {
+  const [, pollId, optionId] = interaction.customId.split(':');
+  await registerVote(interaction, pollId, optionId);
+}
+
 async function handleSelect(interaction) {
   const [, pollId] = interaction.customId.split(':');
-  const optionId = interaction.values?.[0];
-
-  try {
-    const data = await getPollWithOptions(pollId);
-    if (!data) {
-      await interaction.reply({ content: 'Esta enquete não existe mais.', ephemeral: true });
-      return;
-    }
-
-    const option = data.options.find((item) => String(item.id) === String(optionId));
-    if (!option) {
-      await interaction.reply({ content: 'Opção inválida.', ephemeral: true });
-      return;
-    }
-
-    const existing = await query(
-      'SELECT option_id FROM poll_votes WHERE poll_id = ? AND user_id = ? LIMIT 1',
-      [pollId, interaction.user.id],
-    );
-
-    if (existing.length > 0 && String(existing[0].option_id) === String(option.id)) {
-      await query('DELETE FROM poll_votes WHERE poll_id = ? AND user_id = ?', [pollId, interaction.user.id]);
-      await interaction.reply({ content: 'Seu voto foi removido.', ephemeral: true });
-    } else {
-      await query(
-        `INSERT INTO poll_votes (poll_id, option_id, user_id) VALUES (?, ?, ?)
-         ON DUPLICATE KEY UPDATE option_id = VALUES(option_id)`,
-        [pollId, option.id, interaction.user.id],
-      );
-      await interaction.reply({ content: `Voto registrado em **${option.label}**.`, ephemeral: true });
-    }
-
-    await refreshPollMessage(interaction, pollId);
-  } catch (error) {
-    logger.error('Erro no sistema de enquetes:', error);
-    if (!interaction.replied) {
-      await interaction.reply({ content: 'Não foi possível votar agora.', ephemeral: true }).catch(() => {});
-    }
-  }
+  await registerVote(interaction, pollId, interaction.values?.[0]);
 }
 
 async function resolveChannel(interaction, requestedChannelId) {
