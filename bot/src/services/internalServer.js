@@ -1,10 +1,18 @@
 'use strict';
 
+const crypto = require('crypto');
 const http = require('http');
 const { logger } = require('../utils/logger');
 const config = require('./config');
 
 let server = null;
+
+function matchesSecret(provided, expected) {
+  if (typeof provided !== 'string') return false;
+  const providedHash = crypto.createHash('sha256').update(provided).digest();
+  const expectedHash = crypto.createHash('sha256').update(expected).digest();
+  return crypto.timingSafeEqual(providedHash, expectedHash);
+}
 
 function sendJson(res, status, payload) {
   const body = JSON.stringify(payload);
@@ -49,7 +57,7 @@ function startInternalServer(client) {
       const url = new URL(req.url, `http://127.0.0.1:${port}`);
       const provided = req.headers['x-internal-secret'];
 
-      if (provided !== secret) {
+      if (!matchesSecret(provided, secret)) {
         sendJson(res, 401, { error: 'unauthorized' });
         return;
       }
@@ -70,7 +78,17 @@ function startInternalServer(client) {
           const raw = await readBody(req);
           if (raw) {
             const parsed = JSON.parse(raw);
-            guildId = typeof parsed.guildId === 'string' ? parsed.guildId : null;
+            if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+              sendJson(res, 400, { error: 'invalid_body' });
+              return;
+            }
+            if (parsed.guildId != null) {
+              if (typeof parsed.guildId !== 'string' || !/^\d{5,32}$/.test(parsed.guildId)) {
+                sendJson(res, 400, { error: 'invalid_guild' });
+                return;
+              }
+              guildId = parsed.guildId;
+            }
           }
         } catch {
           sendJson(res, 400, { error: 'invalid_body' });

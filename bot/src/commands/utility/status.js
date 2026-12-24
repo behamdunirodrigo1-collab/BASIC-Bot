@@ -2,6 +2,7 @@
 
 const { EmbedBuilder, SlashCommandBuilder, version: discordVersion } = require('discord.js');
 const config = require('../../services/config');
+const { query } = require('../../services/database');
 const { normalizeColor } = require('../../utils/embeds');
 
 function formatUptime(seconds) {
@@ -25,6 +26,14 @@ module.exports = {
     const memory = process.memoryUsage();
     const users = client.guilds.cache.reduce((sum, guild) => sum + guild.memberCount, 0);
 
+    let databaseOnline = false;
+    try {
+      await query('SELECT 1');
+      databaseOnline = true;
+    } catch {
+      databaseOnline = false;
+    }
+
     const embed = new EmbedBuilder()
       .setColor(normalizeColor(settings.accentColor))
       .setTitle('Status • BASIC')
@@ -36,8 +45,7 @@ module.exports = {
         { name: 'Memória', value: `${Math.round(memory.heapUsed / 1024 / 1024)} MB`, inline: true },
         { name: 'discord.js', value: `v${discordVersion}`, inline: true },
         { name: 'Node.js', value: process.version, inline: true },
-        { name: 'Banco de dados', value: 'MySQL conectado', inline: true },
-        { name: 'Painel', value: 'Online', inline: true },
+        { name: 'Banco de dados', value: databaseOnline ? 'Conectado' : 'Indisponível', inline: true },
       )
       .setFooter({ text: 'BASIC • Status do sistema' })
       .setTimestamp();

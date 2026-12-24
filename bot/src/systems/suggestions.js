@@ -106,6 +106,7 @@ async function fetchSuggestion(id, guildId) {
 async function createSuggestion(interaction) {
   const { guild, member } = interaction;
   const content = interaction.options.getString('sugestao', true).trim();
+  if (!content) throw new UserError('Escreva sua sugestão.');
 
   const module = await config.get(guild.id, 'suggestions');
   if (!module.enabled) throw new UserError('O sistema de sugestões está desativado neste servidor.');
@@ -135,19 +136,30 @@ async function createSuggestion(interaction) {
     ? renderVariables(module.config.message, { member, guild })
     : null;
 
-  const message = await channel.send({
-    content: intro || undefined,
-    embeds: [buildEmbed(suggestion, module.config, guild.name)],
-    components: buildComponents(suggestion, module.config),
-    allowedMentions: { parse: ['users'] },
-  });
+  let message;
+  try {
+    message = await channel.send({
+      content: intro || undefined,
+      embeds: [buildEmbed(suggestion, module.config, guild.name)],
+      components: buildComponents(suggestion, module.config),
+      allowedMentions: { parse: ['users'] },
+    });
+  } catch (error) {
+    await query('DELETE FROM suggestions WHERE id = ? AND guild_id = ?', [suggestion.id, guild.id]).catch((cleanupError) => {
+      logger.error('Falha ao remover sugestão sem mensagem publicada:', cleanupError.message);
+    });
+    throw error;
+  }
 
-  await query('UPDATE suggestions SET message_id = ? WHERE id = ?', [message.id, suggestion.id]);
+  await query(
+    'UPDATE suggestions SET message_id = ? WHERE id = ? AND guild_id = ?',
+    [message.id, suggestion.id, guild.id],
+  );
 
   return { suggestion, channel, message };
 }
 
-async function recount(suggestionId) {
+async function recount(suggestionId, guildId) {
   const rows = await query(
     'SELECT vote, COUNT(*) AS total FROM suggestion_votes WHERE suggestion_id = ? GROUP BY vote',
     [suggestionId],
@@ -158,7 +170,10 @@ async function recount(suggestionId) {
     if (row.vote === 'up') up = Number(row.total);
     if (row.vote === 'down') down = Number(row.total);
   }
-  await query('UPDATE suggestions SET upvotes = ?, downvotes = ? WHERE id = ?', [up, down, suggestionId]);
+  await query(
+    'UPDATE suggestions SET upvotes = ?, downvotes = ? WHERE id = ? AND guild_id = ?',
+    [up, down, suggestionId, guildId],
+  );
   return { up, down };
 }
 
@@ -190,7 +205,7 @@ async function handleVote(interaction, vote) {
     action = 'registrado';
   }
 
-  const counts = await recount(suggestion.id);
+  const counts = await recount(suggestion.id, interaction.guildId);
   suggestion.upvotes = counts.up;
   suggestion.downvotes = counts.down;
 
@@ -234,8 +249,8 @@ async function handleReview(interaction, status) {
   }
 
   await query(
-    'UPDATE suggestions SET status = ?, reviewed_by = ? WHERE id = ?',
-    [status, interaction.user.id, suggestion.id],
+    'UPDATE suggestions SET status = ?, reviewed_by = ? WHERE id = ? AND guild_id = ?',
+    [status, interaction.user.id, suggestion.id, interaction.guildId],
   );
   suggestion.status = status;
   suggestion.reviewed_by = interaction.user.id;

@@ -27,6 +27,31 @@ async function query(sql, params = []) {
   return rows;
 }
 
+async function withTransaction(work) {
+  const connection = await getPool().getConnection();
+  try {
+    await connection.beginTransaction();
+    const tx = {
+      query: async (sql, params = []) => {
+        const [rows] = await connection.execute(sql, params);
+        return rows;
+      },
+    };
+    const result = await work(tx);
+    await connection.commit();
+    return result;
+  } catch (error) {
+    try {
+      await connection.rollback();
+    } catch {
+      // Mantém o erro original da transação.
+    }
+    throw error;
+  } finally {
+    connection.release();
+  }
+}
+
 async function closePool() {
   if (pool) {
     await pool.end();
@@ -44,4 +69,4 @@ function parseJson(value, fallback = null) {
   }
 }
 
-module.exports = { getPool, query, closePool, parseJson };
+module.exports = { getPool, query, withTransaction, closePool, parseJson };

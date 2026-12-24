@@ -53,7 +53,7 @@ module.exports = {
     .addStringOption((option) =>
       option
         .setName('cargos')
-        .setDescription('Cargos mencionados ou IDs separados por vírgula (até 25)')
+        .setDescription('Cargos mencionados ou IDs separados por vírgula (até 25; 20 em reações)')
         .setRequired(true)
         .setMaxLength(1500))
     .addStringOption((option) =>
@@ -74,10 +74,6 @@ module.exports = {
 
     if (roleIds.length === 0) {
       throw new UserError('Nenhum cargo válido foi encontrado. Mencione os cargos ou informe os IDs.');
-    }
-
-    if (mode === 'buttons' && roleIds.length > 25) {
-      throw new UserError('O modo de botões aceita no máximo 25 cargos.');
     }
 
     const { message } = await rolePanels.createPanel(interaction, {

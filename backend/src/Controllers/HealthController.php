@@ -21,11 +21,14 @@ final class HealthController
             Database::query('SELECT 1');
             $database = true;
 
-            $row = Database::fetch('SELECT last_heartbeat, ping, uptime_seconds, guild_count FROM bot_status WHERE id = 1 LIMIT 1');
+            $row = Database::fetch(
+                'SELECT last_heartbeat, ping, uptime_seconds, guild_count,
+                        COALESCE(last_heartbeat > (NOW() - INTERVAL 120 SECOND), 0) AS is_online
+                 FROM bot_status WHERE id = 1 LIMIT 1',
+            );
             if ($row !== null) {
-                $timestamp = $row['last_heartbeat'] ? strtotime((string) $row['last_heartbeat']) : false;
                 $bot = [
-                    'online' => $timestamp !== false && $timestamp > time() - 120,
+                    'online' => (bool) $row['is_online'],
                     'ping' => (int) $row['ping'],
                     'uptime' => (int) $row['uptime_seconds'],
                     'guilds' => (int) $row['guild_count'],

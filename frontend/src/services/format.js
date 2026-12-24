@@ -1,16 +1,3 @@
-// Canais em que o bot consegue publicar mensagens diretamente (texto e anúncios).
-export const TEXT_CHANNEL_TYPES = [0, 5];
-
-export const CHANNEL_TYPE_LABELS = {
-  0: 'Texto',
-  2: 'Voz',
-  4: 'Categoria',
-  5: 'Anúncios',
-  13: 'Palco',
-  15: 'Fórum',
-  16: 'Mídia',
-};
-
 export function guildIconUrl(guild, size = 128) {
   if (!guild?.icon || !guild?.id) return null;
   const extension = String(guild.icon).startsWith('a_') ? 'gif' : 'png';
@@ -92,16 +79,6 @@ export function hexToRgb(hex) {
     g: parseInt(clean.slice(2, 4), 16),
     b: parseInt(clean.slice(4, 6), 16),
   };
-}
-
-export function hexToRgba(hex, alpha = 1) {
-  const { r, g, b } = hexToRgb(hex);
-  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
-}
-
-export function truncate(text, max = 80) {
-  const value = String(text || '');
-  return value.length > max ? `${value.slice(0, max - 1)}…` : value;
 }
 
 export function slugId(prefix = 'id') {

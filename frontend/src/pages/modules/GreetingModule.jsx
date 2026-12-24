@@ -1,8 +1,8 @@
 import { useMemo } from 'react';
-import { Image as ImageIcon, MessageSquareText, Palette, Variable } from 'lucide-react';
+import { MessageSquareText, Palette, Variable } from 'lucide-react';
 import ModuleShell from '../../components/ModuleShell.jsx';
 import ChannelSelect from '../../components/ChannelSelect.jsx';
-import EmbedPreview, { DiscordMessagePreview } from '../../components/EmbedPreview.jsx';
+import { DiscordMessagePreview } from '../../components/EmbedPreview.jsx';
 import {
   Alert,
   Card,
@@ -229,14 +229,5 @@ export default function GreetingModule({ moduleKey }) {
     <ModuleShell moduleKey={moduleKey} validate={validate}>
       {(m) => <GreetingForm m={m} moduleKey={moduleKey} />}
     </ModuleShell>
-  );
-}
-
-export function EmbedNotice() {
-  return (
-    <div className="embed-notice">
-      <ImageIcon size={18} />
-      <EmbedPreview embed={{ color: '#5865F2' }} />
-    </div>
   );
 }

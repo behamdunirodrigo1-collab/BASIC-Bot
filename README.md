@@ -35,7 +35,6 @@ PHP 8.2+ (API REST + OAuth2, sem framework) · MySQL/MariaDB.
 - [Segurança](#segurança)
 - [Solução de problemas](#solução-de-problemas)
 - [Produção — Deploy em VPS (passo a passo)](#produção--deploy-em-vps-passo-a-passo)
-- [Changelog](CHANGELOG.md)
 - [Licença](#licença)
 
 ---
@@ -220,7 +219,6 @@ BASIC/
 │  ├─ basic-backup.service    Unidade systemd do backup
 │  └─ basic-backup.timer      Timer diário (03:00) do backup
 ├─ .env.example               Modelo de variáveis de ambiente
-├─ CHANGELOG.md               Histórico de versões
 ├─ LICENSE                    Licença proprietária (todos os direitos reservados)
 ├─ SECURITY.md                Política de segurança e canal de denúncia
 ├─ install.bat                Instalação no Windows (dependências, .env e build)
@@ -446,7 +444,7 @@ Todas as rotas ficam sob `/api` (exceto `/auth/*`). Requisições de escrita exi
   ID da sessão é regenerado no login e a sessão é destruída no logout.
 - **OAuth2:** `state` aleatório por login, validado com `hash_equals`; `prompt=consent`.
 - **CSRF:** token por sessão exigido em `POST`/`PUT`/`DELETE` (`X-CSRF-Token`) e
-  verificação de `Origin` contra `FRONTEND_URL` em toda escrita da API.
+  verificação de `Origin` contra `FRONTEND_URL` em toda escrita, inclusive `/auth/logout`.
 - **Autorização por servidor:** checagem de dono/`ADMINISTRATOR`/`MANAGE_GUILD` e
   confirmação de que o servidor existe no banco com `bot_present = 1`.
 - **SQL:** todas as consultas usam PDO com prepared statements; configurações JSON são
@@ -890,5 +888,4 @@ titular.
 Veja o texto completo em [LICENSE](LICENSE). Para licenciamento comercial, entre em contato
 pelo perfil no GitHub do titular.
 
-As alterações de cada versão estão documentadas no [CHANGELOG.md](CHANGELOG.md); para
-relatar vulnerabilidades, siga a [Política de Segurança](SECURITY.md).
+Para relatar vulnerabilidades, siga a [Política de Segurança](SECURITY.md).

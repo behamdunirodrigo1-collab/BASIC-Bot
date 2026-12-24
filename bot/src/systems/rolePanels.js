@@ -8,7 +8,7 @@ const {
   StringSelectMenuBuilder,
 } = require('discord.js');
 const config = require('../services/config');
-const { query } = require('../services/database');
+const { query, withTransaction } = require('../services/database');
 const { normalizeColor } = require('../utils/embeds');
 const { resolveTextChannel } = require('../utils/channels');
 const { UserError } = require('../utils/errors');
@@ -21,10 +21,17 @@ const STYLE_MAP = {
   danger: ButtonStyle.Danger,
 };
 
-const NUMBER_EMOJIS = ['1️⃣', '2️⃣', '3️⃣', '4️⃣', '5️⃣', '6️⃣', '7️⃣', '8️⃣', '9️⃣', '🔟'];
+const MODES = ['buttons', 'select', 'reaction'];
+const NUMBER_EMOJIS = [
+  '1️⃣', '2️⃣', '3️⃣', '4️⃣', '5️⃣', '6️⃣', '7️⃣', '8️⃣', '9️⃣', '🔟',
+  '🔵', '🟢', '🟡', '🔴', '🟣', '🟠', '⚫', '⚪', '🔶', '🔷',
+];
 
-async function getPanel(panelId) {
-  const rows = await query('SELECT * FROM role_panels WHERE id = ? LIMIT 1', [panelId]);
+async function getPanel(panelId, guildId) {
+  const rows = await query(
+    'SELECT * FROM role_panels WHERE id = ? AND guild_id = ? LIMIT 1',
+    [panelId, guildId],
+  );
   if (rows.length === 0) return null;
 
   const options = await query(
@@ -124,11 +131,15 @@ async function addReactions(message, panel) {
 }
 
 async function createPanel(interaction, { channelId, mode, title, description, roles, placeholder }) {
+  if (!MODES.includes(mode)) {
+    throw new UserError('Formato de painel inválido.');
+  }
+
   const guild = interaction.guild;
   const channel = await resolveTextChannel(guild, channelId);
   if (!channel) throw new UserError('Canal inválido para publicar o painel de cargos.');
 
-  const uniqueRoles = [...new Set(roles)].slice(0, 25);
+  const uniqueRoles = [...new Set(roles)];
   if (uniqueRoles.length === 0) throw new UserError('Informe pelo menos um cargo válido.');
 
   const validRoles = uniqueRoles
@@ -139,42 +150,64 @@ async function createPanel(interaction, { channelId, mode, title, description, r
     throw new UserError('Nenhum dos cargos informados pode ser atribuído pelo bot.');
   }
 
-  const result = await query(
-    `INSERT INTO role_panels (guild_id, channel_id, title, description, mode, placeholder)
-     VALUES (?, ?, ?, ?, ?, ?)`,
-    [
-      guild.id,
-      channel.id,
-      String(title || 'Cargos').slice(0, 256),
-      String(description || '').slice(0, 4000),
-      mode,
-      placeholder ? String(placeholder).slice(0, 150) : null,
-    ],
-  );
-  const panelId = result.insertId;
-
-  for (let index = 0; index < validRoles.length; index += 1) {
-    const role = validRoles[index];
-    await query(
-      `INSERT INTO role_panel_options (panel_id, role_id, label, emoji, description, style, sort_order)
-       VALUES (?, ?, ?, ?, ?, ?, ?)`,
-      [
-        panelId,
-        role.id,
-        role.name.slice(0, 80),
-        mode === 'reaction' ? NUMBER_EMOJIS[index] || null : null,
-        null,
-        'secondary',
-        index,
-      ],
-    );
+  const limit = mode === 'reaction' ? 20 : 25;
+  if (validRoles.length > limit) {
+    throw new UserError(`Este formato aceita no máximo ${limit} cargos.`);
   }
 
-  const panel = await getPanel(panelId);
+  const panelId = await withTransaction(async (tx) => {
+    const result = await tx.query(
+      `INSERT INTO role_panels (guild_id, channel_id, title, description, mode, placeholder)
+       VALUES (?, ?, ?, ?, ?, ?)`,
+      [
+        guild.id,
+        channel.id,
+        String(title || 'Cargos').slice(0, 256),
+        String(description || '').slice(0, 4000),
+        mode,
+        placeholder ? String(placeholder).slice(0, 150) : null,
+      ],
+    );
+    const id = result.insertId;
+
+    for (let index = 0; index < validRoles.length; index += 1) {
+      const role = validRoles[index];
+      await tx.query(
+        `INSERT INTO role_panel_options (panel_id, role_id, label, emoji, description, style, sort_order)
+         VALUES (?, ?, ?, ?, ?, ?, ?)`,
+        [
+          id,
+          role.id,
+          role.name.slice(0, 80),
+          mode === 'reaction' ? NUMBER_EMOJIS[index] || null : null,
+          null,
+          'secondary',
+          index,
+        ],
+      );
+    }
+
+    return id;
+  });
+
+  const panel = await getPanel(panelId, guild.id);
   const settings = await config.getSettings(guild.id);
   const payload = buildPanelPayload(panel, settings.accentColor);
-  const message = await channel.send(payload);
-  await query('UPDATE role_panels SET message_id = ? WHERE id = ?', [message.id, panelId]);
+
+  let message;
+  try {
+    message = await channel.send(payload);
+  } catch (error) {
+    await query('DELETE FROM role_panels WHERE id = ? AND guild_id = ?', [panelId, guild.id]).catch((cleanupError) => {
+      logger.error('Falha ao remover painel sem mensagem publicada:', cleanupError.message);
+    });
+    throw error;
+  }
+
+  await query(
+    'UPDATE role_panels SET message_id = ? WHERE id = ? AND guild_id = ?',
+    [message.id, panelId, guild.id],
+  );
 
   if (mode === 'reaction') {
     await addReactions(message, panel);
@@ -183,10 +216,13 @@ async function createPanel(interaction, { channelId, mode, title, description, r
   return { panel, message, channel };
 }
 
-async function verifyOption(panelId, roleId) {
+async function verifyOption(panelId, roleId, guildId) {
   const rows = await query(
-    'SELECT * FROM role_panel_options WHERE panel_id = ? AND role_id = ? LIMIT 1',
-    [panelId, roleId],
+    `SELECT o.* FROM role_panel_options o
+     INNER JOIN role_panels p ON p.id = o.panel_id
+     WHERE o.panel_id = ? AND o.role_id = ? AND p.guild_id = ?
+     LIMIT 1`,
+    [panelId, roleId, guildId],
   );
   return rows[0] || null;
 }
@@ -199,7 +235,9 @@ async function toggleRole(interaction, panelId, roleId) {
       return;
     }
 
-    const option = await verifyOption(panelId, roleId);
+    const option = panelId && roleId
+      ? await verifyOption(panelId, roleId, interaction.guildId)
+      : null;
     if (!option) {
       await interaction.reply({ content: 'Este cargo não faz parte do painel.', ephemeral: true });
       return;
@@ -208,6 +246,11 @@ async function toggleRole(interaction, panelId, roleId) {
     const role = interaction.guild.roles.cache.get(roleId);
     if (!role) {
       await interaction.reply({ content: 'Este cargo não existe mais.', ephemeral: true });
+      return;
+    }
+
+    if (role.managed || role.id === interaction.guild.id) {
+      await interaction.reply({ content: 'Este cargo não pode ser atribuído pelo bot.', ephemeral: true });
       return;
     }
 
@@ -274,19 +317,22 @@ async function handleReaction(reaction, user, add) {
     const module = await config.get(message.guild.id, 'roles');
     if (!module.enabled) return;
 
-    const options = await query('SELECT * FROM role_panel_options WHERE panel_id = ?', [panel.id]);
+    const options = await query(
+      'SELECT * FROM role_panel_options WHERE panel_id = ? ORDER BY sort_order ASC, id ASC',
+      [panel.id],
+    );
     const emojiName = reaction.emoji.name;
     const emojiKey = reaction.emoji.id ? `${emojiName}:${reaction.emoji.id}` : emojiName;
 
-    const option = options.find((item) => {
-      const stored = String(item.emoji || '').trim();
+    const option = options.find((item, index) => {
+      const stored = String(item.emoji || '').trim() || NUMBER_EMOJIS[index] || '';
       return stored === emojiKey || stored === emojiName;
     });
     if (!option) return;
 
     const member = await message.guild.members.fetch(user.id);
     const role = message.guild.roles.cache.get(option.role_id);
-    if (!role) return;
+    if (!role || role.managed || role.id === message.guild.id) return;
 
     const me = message.guild.members.me;
     if (!me || me.roles.highest.position <= role.position) return;

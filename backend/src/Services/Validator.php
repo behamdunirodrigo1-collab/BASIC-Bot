@@ -74,7 +74,7 @@ final class Validator
 
     public static function guildId(mixed $value): string
     {
-        $id = trim((string) $value);
+        $id = self::scalar($value, 'ID de servidor inválido.');
         if (!preg_match('/^\d{5,32}$/', $id)) {
             throw new ValidationException('ID de servidor inválido.');
         }
@@ -87,7 +87,7 @@ final class Validator
             return null;
         }
 
-        $id = trim((string) $value);
+        $id = self::scalar($value, 'ID de canal inválido.');
         if (!preg_match('/^\d{5,32}$/', $id)) {
             throw new ValidationException('ID de canal inválido.');
         }
@@ -134,7 +134,7 @@ final class Validator
             return $default;
         }
 
-        $color = trim((string) $value);
+        $color = self::scalar($value, 'Cor inválida. Use o formato #RRGGBB.');
         if (!preg_match('/^#[0-9a-fA-F]{6}$/', $color)) {
             throw new ValidationException('Cor inválida. Use o formato #RRGGBB.');
         }
@@ -182,7 +182,7 @@ final class Validator
             return '';
         }
 
-        $url = trim((string) $value);
+        $url = self::scalar($value, 'URL inválida. Use http ou https.');
         if ($url === '') {
             return '';
         }
@@ -205,7 +205,7 @@ final class Validator
             return '';
         }
 
-        $string = trim((string) $value);
+        $string = self::scalar($value, 'Valor de imagem inválido.');
         if ($string === '') {
             return '';
         }
@@ -314,5 +314,14 @@ final class Validator
 
         $decoded = json_decode($json, true);
         return is_array($decoded) ? $decoded : [];
+    }
+
+    private static function scalar(mixed $value, string $message): string
+    {
+        if (is_array($value) || is_object($value) || is_bool($value)) {
+            throw new ValidationException($message);
+        }
+
+        return trim((string) $value);
     }
 }

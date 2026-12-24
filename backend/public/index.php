@@ -39,12 +39,16 @@ try {
 
         if (!in_array($method, ['GET', 'HEAD', 'OPTIONS'], true)) {
             Auth::requireCsrf();
-
-            // Defesa adicional contra CSRF: valida a origem das escritas.
-            if ($origin !== '' && $frontendUrl !== '' && rtrim($origin, '/') !== $frontendUrl) {
-                Response::error('Origem da requisição não permitida.', 403, 'forbidden_origin');
-            }
         }
+    }
+
+    // Defesa adicional contra CSRF: valida a origem de toda escrita, inclusive /auth/logout.
+    if (!in_array($method, ['GET', 'HEAD', 'OPTIONS'], true)
+        && $origin !== ''
+        && $frontendUrl !== ''
+        && rtrim($origin, '/') !== $frontendUrl
+    ) {
+        Response::error('Origem da requisição não permitida.', 403, 'forbidden_origin');
     }
 
     $router = new Router();
